@@ -67,8 +67,9 @@
   .shield.active .bigpp, .shield.active .ctrl, .shield.ended .cover { pointer-events: auto; }
   /* 再生中は右下の小さい範囲(広告のスキップボタンの場所)だけ YouTube を直接押せる */
   .shield.active:not(.show):not(.paused):not(.ended) { clip-path: polygon(0 0, 100% 0, 100% 62%, 72% 62%, 72% 100%, 0 100%); }
-  .bigpp { left: 50%; top: 45%; transform: translate(-50%, -50%); width: 72px; height: 72px; border-radius: 50%;
-    border: 0; background: rgba(0,0,0,.6); color: #fff; font-size: 26px; display: flex; align-items: center;
+  /* 一時停止中は YouTube 自身の再生ボタンが動画のちょうど真ん中に出るので、同じ位置に不透明で大きめに重ねて隠す */
+  .bigpp { left: 50%; top: 50%; transform: translate(-50%, -50%); width: 96px; height: 96px; border-radius: 50%;
+    border: 0; background: #1c1c1e; box-shadow: 0 0 0 6px #1c1c1e; color: #fff; font-size: 32px; display: flex; align-items: center;
     justify-content: center; opacity: 0; visibility: hidden; transition: opacity .2s; }
   /* 下の帯: 自作の時間バー。YouTube 側のバーが出ても隠れるよう濃い影を敷く */
   .ctrl { left: 0; right: 0; bottom: 0; height: 30%; display: flex; align-items: flex-end; gap: 10px;
