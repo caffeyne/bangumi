@@ -1,0 +1,51 @@
+# 番組
+
+許可した YouTube 番組だけを見るための iPhone 用ページです。
+おすすめ動画・検索・コメントはありません。リストにある番組の新着だけが並びます。
+
+- 公開先: https://caffeyne.github.io/bangumi/
+- 2時間ごとに GitHub Actions が新着を確認します(ショート動画は除外)
+
+## 番組を追加する
+
+`channels.json` に1行足すだけです(GitHub のアプリやブラウザから編集できます)。
+
+```json
+[
+  { "name": "毎週キングコング", "id": "UC..." },
+  { "name": "追加したい番組", "search": "番組名" }
+]
+```
+
+書き方はどれでも OK:
+
+| 書き方 | 例 |
+| --- | --- |
+| 検索ワード | `{ "name": "表示名", "search": "チャンネル名" }` |
+| URL | `{ "name": "表示名", "url": "https://www.youtube.com/@xxxx" }` |
+| 再生リストだけ | `{ "name": "表示名", "url": "https://www.youtube.com/playlist?list=PL..." }` |
+| チャンネル ID | `{ "name": "表示名", "id": "UC..." }` |
+
+`search` や `url` は初回の更新で ID に置き換わり、`title` に実際のチャンネル名が入ります。
+違うチャンネルが入っていたら、`url` か `id` で指定し直してください。
+ショート動画も見たい番組は `"shorts": true` を付けます。
+
+保存すると数分でページに反映されます。
+
+## 最初の設定(1回だけ)
+
+1. このリポジトリを公開にする: Settings → General → 一番下の Change visibility → Public
+2. Settings → Pages → Source を「GitHub Actions」にする
+3. Actions → 「番組を更新して公開」→ Run workflow
+4. iPhone の Safari で公開先を開き、共有 → 「ホーム画面に追加」
+
+## NextDNS の設定
+
+YouTube 全体のブロックをやめて、**入口だけ**止めます。
+
+1. Parental Control → Apps の YouTube を外す(Denylist に YouTube 関連を入れている場合はそれも外す)
+2. Denylist に `youtube.com` と `youtu.be` を追加
+3. 次のドメインはブロックしない: `youtube-nocookie.com`(プレーヤー)、`googlevideo.com`(動画)、`ytimg.com`(サムネイル)
+4. iPhone の YouTube アプリは削除
+
+これで youtube.com は開けず、このページに埋め込んだ動画だけが再生できます。

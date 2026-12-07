@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>番組</title>
+<meta name="theme-color" content="#111214">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="番組">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root {
+    --bg: #111214; --card: #1b1c1f; --line: #2a2b30; --text: #ececee; --sub: #9a9ba3;
+    --accent: #f2c14e; --danger: #e5766b;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; background: rgba(17,18,20,.92);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    padding: calc(env(safe-area-inset-top) + 10px) 16px 10px; border-bottom: 1px solid var(--line); }
+  h1 { margin: 0 0 8px; font-size: 22px; letter-spacing: .02em; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; border: 1px solid var(--line); background: var(--card); color: var(--text);
+    border-radius: 999px; padding: 6px 12px; font-size: 14px; }
+  .chip[aria-pressed="true"] { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 600; }
+  .toggle { display: flex; align-items: center; gap: 6px; margin-top: 8px; color: var(--sub); font-size: 13px; }
+  main { padding: 12px 16px calc(env(safe-area-inset-bottom) + 24px); max-width: 720px; margin: 0 auto; }
+  .notice { background: #3a2321; color: #ffd9d4; border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-bottom: 12px; white-space: pre-wrap; }
+  .empty { color: var(--sub); text-align: center; padding: 48px 0; line-height: 1.7; }
+  .video { display: flex; gap: 12px; width: 100%; text-align: left; background: none; border: 0; color: inherit;
+    padding: 10px 0; border-bottom: 1px solid var(--line); font: inherit; }
+  .thumb { position: relative; flex: none; width: 42%; max-width: 220px; aspect-ratio: 16/9; border-radius: 8px;
+    overflow: hidden; background: var(--card); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .video.watched .thumb img { opacity: .4; }
+  .badge { position: absolute; left: 6px; bottom: 6px; background: rgba(0,0,0,.75); color: #fff;
+    font-size: 11px; padding: 2px 6px; border-radius: 4px; }
+  .meta { min-width: 0; }
+  .title { font-size: 15px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .video.watched .title { color: var(--sub); }
+  .sub { color: var(--sub); font-size: 12px; margin-top: 4px; }
+  .new { color: var(--accent); font-weight: 600; }
+  footer { color: var(--sub); font-size: 12px; text-align: center; margin-top: 20px; }
+
+  #player { position: fixed; inset: 0; z-index: 20; background: #000; display: none; flex-direction: column;
+    padding-top: env(safe-area-inset-top); }
+  #player.open { display: flex; }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; }
+  .bar button { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 8px;
+    padding: 8px 12px; font: inherit; font-size: 14px; }
+  .bar .spacer { flex: 1; }
+  .frame { width: 100%; aspect-ratio: 16/9; background: #000; }
+  .frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .ptitle { padding: 12px 16px; font-size: 16px; line-height: 1.5; }
+  .psub { padding: 0 16px; color: var(--sub); font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>番組</h1>
+  <div class="chips" id="chips"></div>
+  <label class="toggle"><input type="checkbox" id="hideWatched"> 見たものを隠す</label>
+</header>
+<main>
+  <div id="notice"></div>
+  <div id="list"></div>
+  <footer id="footer"></footer>
+</main>
+
+<div id="player" role="dialog" aria-modal="true">
+  <div class="bar">
+    <button id="close">← 戻る</button>
+    <span class="spacer"></span>
+    <button id="markBtn">未視聴にする</button>
+  </div>
+  <div class="frame" id="frame"></div>
+  <div class="ptitle" id="ptitle"></div>
+  <div class="psub" id="psub"></div>
+</div>
+
+<script>
+const WATCHED_KEY = 'bangumi.watched';
+const FILTER_KEY = 'bangumi.filter';
+const HIDE_KEY = 'bangumi.hideWatched';
+
+let data = { channels: [], videos: [], errors: [] };
+let watched = new Set(JSON.parse(localStorage.getItem(WATCHED_KEY) || '[]'));
+let filter = localStorage.getItem(FILTER_KEY) || 'all';
+let current = null;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function saveWatched() { localStorage.setItem(WATCHED_KEY, JSON.stringify([...watched])); }
+
+function fmtDate(iso) {
+  const d = new Date(iso);
+  const days = Math.floor((Date.now() - d) / 86400000);
+  const s = `${d.getMonth() + 1}/${d.getDate()}`;
+  if (days < 1) return '今日';
+  if (days < 7) return `${days}日前`;
+  return d.getFullYear() === new Date().getFullYear() ? s : `${d.getFullYear()}/${s}`;
+}
+
+function channelName(key) {
+  const c = data.channels.find((c) => c.key === key);
+  return c ? c.name : '';
+}
+
+function renderChips() {
+  const all = [{ key: 'all', name: 'すべて' }, ...data.channels];
+  if (!all.some((c) => c.key === filter)) filter = 'all';
+  $('chips').innerHTML = all
+    .map((c) => `<button class="chip" data-key="${esc(c.key)}" aria-pressed="${c.key === filter}">${esc(c.name)}</button>`)
+    .join('');
+  $('chips').style.display = data.channels.length > 1 ? '' : 'none';
+}
+
+function renderList() {
+  const hide = $('hideWatched').checked;
+  const list = data.videos.filter(
+    (v) => (filter === 'all' || v.channel === filter) && !(hide && watched.has(v.id)),
+  );
+  if (!list.length) {
+    $('list').innerHTML = `<div class="empty">${data.videos.length ? '見ていない動画はありません' : 'まだ動画がありません。<br>しばらくすると表示されます。'}</div>`;
+    return;
+  }
+  const multi = data.channels.length > 1;
+  $('list').innerHTML = list
+    .map((v) => {
+      const w = watched.has(v.id);
+      const isNew = !w && Date.now() - new Date(v.published) < 7 * 86400000;
+      return `<button class="video${w ? ' watched' : ''}" data-id="${esc(v.id)}">
+        <div class="thumb"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg">${w ? '<span class="badge">見た</span>' : ''}</div>
+        <div class="meta">
+          <div class="title">${esc(v.title)}</div>
+          <div class="sub">${isNew ? '<span class="new">NEW</span> · ' : ''}${fmtDate(v.published)}${multi ? ' · ' + esc(channelName(v.channel)) : ''}</div>
+        </div>
+      </button>`;
+    })
+    .join('');
+}
+
+function render() {
+  renderChips();
+  renderList();
+  $('notice').innerHTML = data.errors && data.errors.length
+    ? `<div class="notice">うまく取得できなかった番組があります:\n${esc(data.errors.join('\n'))}</div>` : '';
+  $('footer').textContent = data.checkedAt
+    ? `${data.channels.length} 番組 · 更新 ${new Date(data.checkedAt).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}` : '';
+}
+
+function updateMarkBtn() {
+  $('markBtn').textContent = watched.has(current.id) ? '未視聴にする' : '見たにする';
+}
+
+function openPlayer(id) {
+  current = data.videos.find((v) => v.id === id);
+  if (!current) return; // 許可リストにある動画しか再生しない
+  const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?playsinline=1&rel=0&autoplay=1`;
+  $('frame').innerHTML = `<iframe src="${src}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  $('ptitle').textContent = current.title;
+  $('psub').textContent = `${channelName(current.channel)} · ${new Date(current.published).toLocaleDateString('ja-JP')}`;
+  watched.add(id); saveWatched();
+  updateMarkBtn();
+  $('player').classList.add('open');
+  history.pushState({ player: id }, '');
+}
+
+function closePlayer(fromHistory) {
+  if (!$('player').classList.contains('open')) return;
+  $('frame').innerHTML = '';
+  $('player').classList.remove('open');
+  current = null;
+  renderList();
+  if (!fromHistory) history.back();
+}
+
+$('chips').addEventListener('click', (e) => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  filter = b.dataset.key; localStorage.setItem(FILTER_KEY, filter);
+  renderChips(); renderList(); window.scrollTo(0, 0);
+});
+$('list').addEventListener('click', (e) => {
+  const b = e.target.closest('.video'); if (b) openPlayer(b.dataset.id);
+});
+$('hideWatched').checked = localStorage.getItem(HIDE_KEY) === '1';
+$('hideWatched').addEventListener('change', (e) => {
+  localStorage.setItem(HIDE_KEY, e.target.checked ? '1' : '0'); renderList();
+});
+$('close').addEventListener('click', () => closePlayer(false));
+$('markBtn').addEventListener('click', () => {
+  if (watched.has(current.id)) watched.delete(current.id); else watched.add(current.id);
+  saveWatched(); updateMarkBtn();
+});
+window.addEventListener('popstate', () => closePlayer(true));
+
+async function load() {
+  try {
+    const res = await fetch('data/videos.json', { cache: 'no-cache' });
+    if (res.ok) data = await res.json();
+  } catch {}
+  render();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !current) load(); });
+load();
+</script>
+</body>
+</html>
