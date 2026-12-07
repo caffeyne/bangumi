@@ -87,6 +87,12 @@
   .ripple.on { opacity: 1; transition: none; }
   .ptitle { padding: 12px 16px; font-size: 16px; line-height: 1.5; }
   .psub { padding: 0 16px; color: var(--sub); font-size: 13px; }
+  .pstatus { margin: 14px 16px 0; padding: 10px 12px; border-radius: 10px; background: var(--card); font-size: 14px; line-height: 1.5; }
+  .pstatus.err { background: #3a2321; color: #ffd9d4; }
+  .pstatus:empty { display: none; }
+  /* 再生中は後ろの一覧を完全に隠す */
+  body.playing { background: #000; overflow: hidden; }
+  body.playing > header, body.playing > main { visibility: hidden; }
 
   /* 横画面レイアウト: 左に操作ボタン、真ん中に動画 */
   #player.land { flex-direction: row; align-items: center; padding: 0; }
@@ -95,7 +101,7 @@
   #player.land .bar button { padding: 10px 6px; font-size: 13px; width: 100%; }
   #player.land .frame { flex: 1; height: 100%; display: flex; align-items: center; justify-content: center; min-width: 0; }
   #player.land .stage { width: auto; height: 100%; max-width: 100%; }
-  #player.land .ptitle, #player.land .psub { display: none; }
+  #player.land .ptitle, #player.land .psub, #player.land .pstatus { display: none; }
   /* 縦持ちのときは画面ごと 90° 回して、iPhone を左に倒すと横画面で見られるようにする */
   @media (orientation: portrait) {
     #player.land { inset: auto; top: 0; left: var(--vw, 100vw); width: var(--vh, 100vh); height: var(--vw, 100vw);
@@ -129,6 +135,7 @@
   <div class="frame" id="frame"></div>
   <div class="ptitle" id="ptitle"></div>
   <div class="psub" id="psub"></div>
+  <div class="pstatus" id="pstatus"></div>
 </div>
 
 <script>
@@ -257,11 +264,32 @@ function showFrame(id) {
   bindShield();
 }
 
+function setStatus(text, err) {
+  $('pstatus').textContent = text;
+  $('pstatus').classList.toggle('err', !!err);
+}
+// 読み込みが終わらないとき(NextDNS で必要なドメインが止まっている等)は縦に戻して知らせる
+let bufTimer = null;
+function watchBuffering() {
+  clearTimeout(bufTimer);
+  bufTimer = setTimeout(() => {
+    if (yt.state !== 3 || !current) return;
+    yt.started = false; applyOrientation();
+    $('shield').classList.remove('active');
+    setStatus('動画を読み込めません。通信状態か、NextDNS で googlevideo.com が止まっていないか確認してください。', true);
+  }, 12000);
+}
+const YT_ERRORS = { 2: '動画の指定が正しくありません', 5: 'この動画は iPhone で再生できません', 100: '動画が削除されたか非公開です',
+  101: 'この動画は投稿者が埋め込み再生を許可していないため、ここでは見られません', 150: 'この動画は投稿者が埋め込み再生を許可していないため、ここでは見られません' };
+
 function setState(st) {
   if (typeof st !== 'number') return;
   yt.time = nowTime(); yt.at = Date.now();
   yt.state = st;
-  if (st === 1 || st === 3) yt.started = true;
+  if (st === 1 || st === 3) {
+    if (!yt.started) { yt.started = true; applyOrientation(); }
+    if (st === 3) watchBuffering(); else setStatus('');
+  }
   const sh = $('shield'); if (!sh) return;
   sh.classList.toggle('active', yt.started);
   const paused = yt.started && (st === 2 || st === 0);
@@ -287,6 +315,10 @@ window.addEventListener('message', (e) => {
   if (!d || !d.event) return;
   if (d.event === 'onReady' || d.event === 'initialDelivery') yt.ready = true;
   if (d.event === 'onStateChange') setState(d.info);
+  if (d.event === 'onError') {
+    yt.started = false; applyOrientation();
+    setStatus(YT_ERRORS[d.info] || `再生できませんでした(エラー ${d.info})`, true);
+  }
   if ((d.event === 'infoDelivery' || d.event === 'initialDelivery') && d.info) {
     yt.ready = true;
     if (typeof d.info.duration === 'number' && d.info.duration > 0) yt.duration = d.info.duration;
@@ -349,7 +381,11 @@ function bindShield() {
 function openPlayer(id) {
   current = data.videos.find((v) => v.id === id);
   if (!current) return; // 許可リストにある動画しか再生しない
+  setViewport();
+  setStatus('▶ をタップすると再生が始まり、横画面に切り替わります');
   showFrame(id);
+  applyOrientation();
+  document.body.classList.add('playing');
   $('ptitle').textContent = current.title;
   $('psub').textContent = `${channelName(current.channel)} · ${new Date(current.published).toLocaleDateString('ja-JP')}`;
   watched.add(id); saveWatched();
@@ -360,8 +396,9 @@ function openPlayer(id) {
 
 function closePlayer(fromHistory) {
   if (!$('player').classList.contains('open')) return;
-  clearInterval(listenTimer);
-  yt.frame = null;
+  clearInterval(listenTimer); clearTimeout(bufTimer);
+  yt.frame = null; yt.started = false;
+  document.body.classList.remove('playing');
   $('frame').innerHTML = '';
   $('player').classList.remove('open');
   current = null;
@@ -392,7 +429,8 @@ window.addEventListener('popstate', () => closePlayer(true));
 const LAND_KEY = 'bangumi.landscape';
 function applyOrientation() {
   const land = localStorage.getItem(LAND_KEY) !== '0';
-  $('player').classList.toggle('land', land);
+  // 再生が始まるまでは縦のまま(回した状態だと YouTube の ▶ がタップできないことがあるため)
+  $('player').classList.toggle('land', land && yt.started);
   $('orientBtn').textContent = land ? '縦で見る' : '横で見る';
 }
 $('orientBtn').addEventListener('click', () => {
@@ -405,6 +443,7 @@ function setViewport() {
   document.documentElement.style.setProperty('--vh', innerHeight + 'px');
 }
 addEventListener('resize', setViewport);
+if (window.visualViewport) visualViewport.addEventListener('resize', setViewport);
 setViewport();
 applyOrientation();
 
