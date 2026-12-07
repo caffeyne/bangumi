@@ -7,13 +7,14 @@
 //   { "name": "表示名", "id": "UC...." }               → チャンネル ID
 //   { "name": "表示名", "playlist": "PL...." }         → 再生リスト
 // 任意: "shorts": true でショート動画も含める(既定は含めない)
+// 任意: "match": ["語1", "語2"] でタイトルにどれかを含む動画だけにする
 // search / url は初回にチャンネル ID に置き換えられ、channels.json に書き戻される。
 
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 
 const CHANNELS_FILE = 'channels.json';
 const DATA_FILE = 'data/videos.json';
-const KEEP_PER_CHANNEL = 5; // 番組ごとに最新何本まで見られるか
+const MAX_TOTAL = 5; // 全番組あわせて最新何本まで見られるか
 
 const HEADERS = {
   'User-Agent':
@@ -162,16 +163,16 @@ async function main() {
   for (const v of old.videos) if (allowed.has(v.channel)) merged.set(v.id, v);
   for (const [id, v] of fresh) merged.set(id, v);
 
-  const byChannel = new Map();
+  const eligible = new Map(); // id → 動画(条件に合うもの)
   for (const v of merged.values()) {
     const c = allowed.get(v.channel);
     if (v.short && !c.shorts) continue;
-    if (!byChannel.has(v.channel)) byChannel.set(v.channel, []);
-    byChannel.get(v.channel).push(v);
+    if (c.match && !c.match.some((w) => v.title.includes(w))) continue;
+    eligible.set(v.id, v);
   }
-  const videos = [...byChannel.values()]
-    .flatMap((list) => list.sort((a, b) => b.published.localeCompare(a.published)).slice(0, KEEP_PER_CHANNEL))
-    .sort((a, b) => b.published.localeCompare(a.published));
+  const videos = [...eligible.values()]
+    .sort((a, b) => b.published.localeCompare(a.published))
+    .slice(0, MAX_TOTAL);
 
   const data = { channels: outChannels, errors, videos };
   const before = JSON.stringify({ ...old, checkedAt: undefined });

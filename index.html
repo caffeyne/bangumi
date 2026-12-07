@@ -171,18 +171,25 @@ function render() {
   $('notice').innerHTML = data.errors && data.errors.length
     ? `<div class="notice">うまく取得できなかった番組があります:\n${esc(data.errors.join('\n'))}</div>` : '';
   $('footer').textContent = data.checkedAt
-    ? `${data.channels.length} 番組 · 更新 ${new Date(data.checkedAt).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}` : '';
+    ? `${data.channels.length} 番組 · 版 ${VERSION.slice(0, 7)} · 更新 ${new Date(data.checkedAt).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}` : '';
 }
 
 function updateMarkBtn() {
   $('markBtn').textContent = watched.has(current.id) ? '未視聴にする' : '見たにする';
 }
 
+function showFrame(id) {
+  // 横画面モードではページ側で回して全画面にしているので、YouTube の全画面ボタン
+  // (iPhone 標準プレーヤーに切り替わり、向きのロック中は縦のままになる)は出さない
+  const land = $('player').classList.contains('land');
+  const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?playsinline=1&rel=0&autoplay=1${land ? '&fs=0' : ''}`;
+  $('frame').innerHTML = `<iframe src="${src}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+}
+
 function openPlayer(id) {
   current = data.videos.find((v) => v.id === id);
   if (!current) return; // 許可リストにある動画しか再生しない
-  const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?playsinline=1&rel=0&autoplay=1`;
-  $('frame').innerHTML = `<iframe src="${src}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  showFrame(id);
   $('ptitle').textContent = current.title;
   $('psub').textContent = `${channelName(current.channel)} · ${new Date(current.published).toLocaleDateString('ja-JP')}`;
   watched.add(id); saveWatched();
@@ -229,6 +236,7 @@ function applyOrientation() {
 $('orientBtn').addEventListener('click', () => {
   localStorage.setItem(LAND_KEY, localStorage.getItem(LAND_KEY) === '0' ? '1' : '0');
   applyOrientation();
+  if (current) showFrame(current.id);
 });
 // iPhone のアドレスバー等を除いた実際の画面サイズ(回転レイアウト用)
 function setViewport() {
@@ -239,7 +247,22 @@ addEventListener('resize', setViewport);
 setViewport();
 applyOrientation();
 
+// 新しい版が公開されていたら自動で読み込み直す(ホーム画面のアプリは古い版が残りやすいため)
+const VERSION = '__VERSION__';
+async function checkVersion() {
+  if (VERSION.startsWith('__')) return; // 手元で開いているとき
+  try {
+    const res = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+    const { v } = await res.json();
+    if (v && v !== VERSION && sessionStorage.getItem('bangumi.reloadedFor') !== v) {
+      sessionStorage.setItem('bangumi.reloadedFor', v);
+      location.reload();
+    }
+  } catch {}
+}
+
 async function load() {
+  checkVersion();
   try {
     const res = await fetch('data/videos.json', { cache: 'no-cache' });
     if (res.ok) data = await res.json();

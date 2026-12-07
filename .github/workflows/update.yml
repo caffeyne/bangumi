@@ -38,6 +38,8 @@ jobs:
           mkdir -p _site/data
           cp index.html manifest.webmanifest icon.png _site/
           cp data/videos.json _site/data/
+          sed -i "s/__VERSION__/${GITHUB_SHA}/" _site/index.html
+          echo "{\"v\":\"${GITHUB_SHA}\"}" > _site/version.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
