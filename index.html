@@ -75,16 +75,12 @@
     border: 0; padding: 0; background: rgba(24,24,24,.93); color: #fff; display: flex; align-items: center;
     justify-content: center; opacity: 0; visibility: hidden; transition: opacity .2s; }
   .bigpp svg { width: 28px; height: 28px; fill: #fff; }
-  /* 上下はうっすらしたグラデーション。横画面では YouTube のタイトルは画面の外に出るので上は薄くてよい */
-  .topfade { left: 0; right: 0; top: 0; height: 22%;
-    background: linear-gradient(rgba(0,0,0,.5), transparent); opacity: 0; visibility: hidden; transition: opacity .2s; }
   .ctrl { left: 0; right: 0; bottom: 0; height: 30%; display: flex; flex-direction: column; justify-content: flex-end;
-    padding: 0 22px 16px; background: linear-gradient(transparent, rgba(0,0,0,.35) 45%, rgba(0,0,0,.85) 80%);
+    padding: 0 calc(var(--safeR, 0px) + 18px) 16px calc(var(--safeL, 0px) + 18px); background: linear-gradient(transparent, rgba(0,0,0,.35) 45%, rgba(0,0,0,.85) 80%);
     color: #fff; font-size: 12px; font-variant-numeric: tabular-nums; opacity: 0; visibility: hidden; transition: opacity .2s; }
   .ctrl .time { padding: 0 2px 2px; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
   .ctrl .time .dur { color: rgba(255,255,255,.7); }
-  .shield.show .dim, .shield.paused .dim, .shield.show .bigpp, .shield.paused .bigpp, .shield.show .ctrl, .shield.paused .ctrl,
-  .shield.show .topfade, .shield.paused .topfade { opacity: 1; visibility: visible; }
+  .shield.show .dim, .shield.paused .dim, .shield.show .bigpp, .shield.paused .bigpp, .shield.show .ctrl, .shield.paused .ctrl { opacity: 1; visibility: visible; }
   .ctrl input { width: 100%; height: 22px; margin: 0; -webkit-appearance: none; appearance: none; background: transparent; }
   .ctrl input::-webkit-slider-runnable-track { height: 3px; border-radius: 2px;
     background: linear-gradient(to right, #f00 var(--p, 0%), rgba(255,255,255,.3) var(--p, 0%)); }
@@ -114,12 +110,18 @@
 
   /* 横画面レイアウト: 左に操作ボタン、真ん中に動画 */
   /* 横画面は全画面: 動画を画面いっぱいに出し、ボタンはタップしたときだけ左上に重ねて出す */
+  /* 既定は YouTube アプリと同じく動画全体を表示(左右は黒)。ピンチで広げると横幅いっぱい(上下は切れる)=.zoom
+     --safeL/--safeR: 時計・黒い楕円・電池の部分(とその反対側)の幅。ボタンや時間バーはその内側に置く */
   #player.land { flex-direction: row; align-items: center; padding: 0; }
-  /* left: auto で、上の余白(時計などの部分)のすぐ内側に並ぶ */
-  #player.land .bar { position: absolute; top: 0; left: auto; z-index: 5; padding: 10px 12px; gap: 8px;
+  #player.land.zoom { padding-left: var(--safeL); padding-right: var(--safeR); }
+  #player.land.zoom .ctrl { padding-left: 18px; padding-right: 18px; }
+  #player.land .bar { position: absolute; top: 0; left: var(--safeL, 0px); right: var(--safeR, 0px); z-index: 5; padding: 10px 12px; gap: 8px;
     opacity: 0; visibility: hidden; transition: opacity .2s; }
   #player.land.ui .bar { opacity: 1; visibility: visible; }
-  #player.land .bar .spacer { display: none; }
+  #player:not(.land) #gearBtn { display: none; }
+  /* 上の帯は空いている所をタップしても下の動画に届くように(ボタンだけ押せる) */
+  #player.land .bar { pointer-events: none; }
+  #player.land.ui .bar button { pointer-events: auto; }
   #player.land .bar button { background: rgba(0,0,0,.6); border-color: rgba(255,255,255,.25); }
   #player.land .frame { flex: 1; height: 100%; display: flex; align-items: center; justify-content: center; min-width: 0; }
   /* 画面の端まで使う: 動画を横幅いっぱいに広げ、はみ出た上下は切る(位置は JS の fitStage で決める) */
@@ -129,12 +131,26 @@
   @media (orientation: portrait) {
     #player.land { inset: auto; top: 0; left: var(--vw, 100vw); width: var(--vh, 100vh); height: var(--vw, 100vw);
       transform-origin: 0 0; transform: rotate(90deg);
-      /* iPhone の上の部分(時計・黒い楕円・電池)は、回した画面では左端になる。動画はその手前から */
-      padding-left: env(safe-area-inset-top); }
+      /* iPhone の上の部分(時計・黒い楕円・電池)は、回した画面では左端になる */
+      --safeL: env(safe-area-inset-top); --safeR: 0px; }
   }
   @media (orientation: landscape) {
-    #player.land { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+    #player.land { --safeL: env(safe-area-inset-left); --safeR: env(safe-area-inset-right); }
   }
+  /* 設定(再生速度) */
+  .sheet { position: absolute; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center;
+    background: rgba(0,0,0,.45); }
+  .sheet.open { display: flex; }
+  .sheet .box { background: #212121; color: #fff; border-radius: 14px; padding: 8px 0; min-width: 240px; max-height: 90%; overflow: auto; }
+  .sheet h3 { margin: 6px 18px 8px; font-size: 14px; font-weight: 600; color: #aaa; }
+  .sheet .speeds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 0 12px 6px; }
+  .sheet button { background: #333; color: #fff; border: 0; border-radius: 8px; padding: 10px 6px; font: inherit; font-size: 15px; }
+  .sheet button.on { background: #fff; color: #000; font-weight: 600; }
+  .sheet .note { margin: 6px 18px 4px; font-size: 12px; color: #aaa; line-height: 1.5; }
+  .toast { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); z-index: 6; padding: 8px 14px;
+    border-radius: 999px; background: rgba(0,0,0,.7); color: #fff; font-size: 14px; pointer-events: none;
+    opacity: 0; transition: opacity .3s; white-space: nowrap; }
+  .toast.on { opacity: 1; transition: none; }
 </style>
 </head>
 <body>
@@ -155,7 +171,14 @@
     <span class="spacer"></span>
     <button id="orientBtn">横で見る</button>
     <button id="markBtn">未視聴にする</button>
+    <button id="gearBtn" aria-label="設定">⚙︎ 設定</button>
   </div>
+  <div class="sheet" id="sheet"><div class="box">
+    <h3>再生速度</h3>
+    <div class="speeds" id="speeds"></div>
+    <p class="note">画質は YouTube が通信状態に合わせて自動で選びます(埋め込みの動画では選べません)</p>
+  </div></div>
+  <div class="toast" id="toast"></div>
   <div class="frame" id="frame"></div>
   <div class="ptitle" id="ptitle"></div>
   <div class="psub" id="psub"></div>
@@ -263,7 +286,6 @@ function showFrame(id) {
     <iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?${params}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
     <div class="shield" id="shield">
       <div class="dim"></div>
-      <div class="topfade"></div>
       <div class="ripple l" id="rippleL">« 15秒</div>
       <div class="ripple r" id="rippleR">15秒 »</div>
       <button class="bigpp" id="bigPP" aria-label="再生/一時停止"></button>
@@ -368,7 +390,7 @@ window.addEventListener('message', (e) => {
     yt.ready = true;
     ytCmd('addEventListener', ['onStateChange']); // 再生・停止・終了を知らせてもらう
   }
-  if (d.event === 'onStateChange') setState(d.info);
+  if (d.event === 'onStateChange') { setState(d.info); if (d.info === 1) applySpeed(); }
   if (d.event === 'onError') {
     yt.started = false; applyOrientation();
     setStatus(YT_ERRORS[d.info] || `再生できませんでした(エラー ${d.info})`, true);
@@ -470,7 +492,7 @@ function openPlayer(id) {
 function closePlayer(fromHistory) {
   if (!$('player').classList.contains('open')) return;
   clearInterval(listenTimer); clearTimeout(bufTimer);
-  yt.frame = null; yt.started = false;
+  yt.frame = null; yt.started = false; $('sheet').classList.remove('open');
   document.body.classList.remove('playing');
   $('frame').innerHTML = '';
   $('player').classList.remove('open');
@@ -499,17 +521,69 @@ $('markBtn').addEventListener('click', () => {
 });
 window.addEventListener('popstate', () => closePlayer(true));
 
+// 再生速度(選んだ速さを覚えておき、再生が始まるたびに YouTube に伝える)
+const SPEED_KEY = 'bangumi.speed';
+const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+function speed() { return Number(localStorage.getItem(SPEED_KEY)) || 1; }
+function applySpeed() { ytCmd('setPlaybackRate', [speed()]); }
+function renderSpeeds() {
+  $('speeds').innerHTML = SPEEDS.map((r) =>
+    `<button data-r="${r}" class="${r === speed() ? 'on' : ''}">${r === 1 ? '標準' : r + '倍'}</button>`).join('');
+}
+$('gearBtn').addEventListener('click', (e) => {
+  e.stopPropagation(); renderSpeeds(); $('sheet').classList.add('open');
+  clearTimeout(hideTimer); holdUntil = 0; // 開いている間は操作画面を出したまま
+});
+$('sheet').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-r]');
+  if (b) { localStorage.setItem(SPEED_KEY, b.dataset.r); applySpeed(); renderSpeeds(); toast(b.textContent === '標準' ? '再生速度: 標準' : '再生速度: ' + b.textContent); }
+  if (b || e.target === $('sheet')) { $('sheet').classList.remove('open'); showControls(); }
+});
+let toastTimer = null;
+function toast(text) {
+  const t = $('toast'); t.textContent = text; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 1200);
+}
+
+// ピンチで「画面いっぱい(上下が少し切れる)」と「全体を表示」を切り替える(YouTube アプリと同じ)
+function bindPinch() {
+  let start = 0;
+  const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  const pl = $('player');
+  pl.addEventListener('touchstart', (e) => { if (e.touches.length === 2) start = dist(e.touches); }, { passive: true });
+  pl.addEventListener('touchmove', (e) => {
+    if (e.touches.length !== 2 || !pl.classList.contains('land')) return;
+    e.preventDefault(); // 画面そのものの拡大はさせない
+    if (!start) return;
+    const ratio = dist(e.touches) / start;
+    const zoom = pl.classList.contains('zoom');
+    if ((ratio > 1.15 && !zoom) || (ratio < 0.87 && zoom)) {
+      start = 0;
+      localStorage.setItem(ZOOM_KEY, zoom ? '0' : '1');
+      applyOrientation();
+      toast(zoom ? '元のサイズ' : '画面に合わせて拡大');
+    }
+  }, { passive: false });
+  pl.addEventListener('touchend', () => { start = 0; });
+  // Safari のピンチ(gesture)で画面が拡大されないように
+  pl.addEventListener('gesturestart', (e) => e.preventDefault());
+}
+bindPinch();
+
 // 横画面(既定)と縦画面の切り替え。選んだ方を覚えておく
 const LAND_KEY = 'bangumi.landscape';
+const ZOOM_KEY = 'bangumi.zoom';
 function applyOrientation() {
   const land = localStorage.getItem(LAND_KEY) !== '0';
   // 再生が始まるまでは縦のまま(回した状態だと YouTube の ▶ がタップできないことがあるため)
   $('player').classList.toggle('land', land && yt.started);
+  $('player').classList.toggle('zoom', localStorage.getItem(ZOOM_KEY) === '1');
   $('orientBtn').textContent = land ? '縦で見る' : '横で見る';
   fitStage();
 }
 
-// 横画面: 動画を画面の横幅いっぱいに広げる(iPhone は動画より横長なので上下が少し切れる)。
+// 横画面でピンチで広げたとき(.zoom): 動画を画面の横幅いっぱいに広げる(iPhone は動画より横長なので上下が少し切れる)。
+// 広げていないときは YouTube が動画全体を真ん中に表示する(左右は黒)。
 // 切る量は上を多め(YouTube のタイトルが画面の外に出る)、下は少なめ(広告のスキップボタンを残す)
 const CROP_TOP_SHARE = 0.78;
 function fitStage() {
@@ -517,7 +591,7 @@ function fitStage() {
   const ifr = stage && stage.querySelector('iframe');
   if (!ifr) return;
   const big = $('bigPP');
-  if (!$('player').classList.contains('land')) {
+  if (!$('player').classList.contains('land') || !$('player').classList.contains('zoom')) {
     ifr.style.top = ''; ifr.style.height = '';
     if (big) big.style.top = '';
     return;
