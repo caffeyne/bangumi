@@ -69,18 +69,18 @@
   .shield.active:not(.show):not(.paused):not(.ended) { clip-path: polygon(0 0, 100% 0, 100% 62%, 72% 62%, 72% 100%, 0 100%); }
   /* YouTube アプリに近い見た目: 操作を出すと動画全体をうっすら暗くし、真ん中に半透明の丸ボタン、
      下に「0:29 / 18:37」と画面幅いっぱいの細い赤いバー */
-  .dim { inset: 0; background: rgba(0,0,0,.12); opacity: 0; visibility: hidden; transition: opacity .2s; }
+  .dim { inset: 0; background: rgba(0,0,0,.12); opacity: 0; visibility: hidden; transition: opacity .1s; }
   /* 真ん中のボタンは、一時停止中に YouTube 自身が出す再生ボタン(動画の中心・直径 55px ほど)と同じ位置・ほぼ同じ大きさに重ねる */
   .bigpp { left: 50%; top: 50%; transform: translate(-50%, -50%); width: 64px; height: 64px; border-radius: 50%;
     border: 0; padding: 0; background: rgba(24,24,24,.93); color: #fff; display: flex; align-items: center;
-    justify-content: center; opacity: 0; visibility: hidden; transition: opacity .2s; }
+    justify-content: center; opacity: 0; visibility: hidden; transition: opacity .1s; }
   .bigpp svg { width: 28px; height: 28px; fill: #fff; }
   .ctrl { left: 0; right: 0; bottom: 0; height: 30%; display: flex; flex-direction: column; justify-content: flex-end;
     padding: 0 calc(var(--safeR, 0px) + 18px) 16px calc(var(--safeL, 0px) + 18px); background: linear-gradient(transparent, rgba(0,0,0,.35) 45%, rgba(0,0,0,.85) 80%);
-    color: #fff; font-size: 12px; font-variant-numeric: tabular-nums; opacity: 0; visibility: hidden; transition: opacity .2s; }
+    color: #fff; font-size: 12px; font-variant-numeric: tabular-nums; opacity: 0; visibility: hidden; transition: opacity .1s; }
   .ctrl .time { padding: 0 2px 2px; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
   .ctrl .time .dur { color: rgba(255,255,255,.7); }
-  .shield.show .dim, .shield.paused .dim, .shield.show .bigpp, .shield.paused .bigpp, .shield.show .ctrl, .shield.paused .ctrl { opacity: 1; visibility: visible; }
+  .shield.show .dim, .shield.show .bigpp, .shield.show .ctrl { opacity: 1; visibility: visible; }
   .ctrl input { width: 100%; height: 22px; margin: 0; -webkit-appearance: none; appearance: none; background: transparent; }
   .ctrl input::-webkit-slider-runnable-track { height: 3px; border-radius: 2px;
     background: linear-gradient(to right, #f00 var(--p, 0%), rgba(255,255,255,.3) var(--p, 0%)); }
@@ -116,7 +116,7 @@
   #player.land.zoom { padding-left: var(--safeL); padding-right: var(--safeR); }
   #player.land.zoom .ctrl { padding-left: 18px; padding-right: 18px; }
   #player.land .bar { position: absolute; top: 0; left: var(--safeL, 0px); right: var(--safeR, 0px); z-index: 5; padding: 10px 12px; gap: 8px;
-    opacity: 0; visibility: hidden; transition: opacity .2s; }
+    opacity: 0; visibility: hidden; transition: opacity .1s; }
   #player.land.ui .bar { opacity: 1; visibility: visible; }
   #player:not(.land) #gearBtn { display: none; }
   /* 上の帯は空いている所をタップしても下の動画に届くように(ボタンだけ押せる) */
@@ -313,7 +313,7 @@ function showFrame(id) {
 // 横画面のとき、上のボタン(戻る等)は操作バーと一緒に出し入れする
 function syncUI() {
   const sh = $('shield');
-  const on = !sh || !yt.started || ['show', 'paused', 'ended'].some((c) => sh.classList.contains(c));
+  const on = !sh || !yt.started || ['show', 'ended'].some((c) => sh.classList.contains(c));
   $('player').classList.toggle('ui', on);
 }
 
@@ -352,10 +352,18 @@ function setState(st) {
     if (st === 3) watchBuffering(); else setStatus('');
   }
   const sh = $('shield'); if (!sh) return;
+  const wasPaused = sh.classList.contains('paused');
   sh.classList.toggle('active', yt.started);
   sh.classList.toggle('playing', st === 1 || st === 3);
   sh.classList.toggle('paused', yt.started && st === 2);
   sh.classList.toggle('ended', yt.started && st === 0);
+  const isPaused = sh.classList.contains('paused');
+  if (isPaused !== wasPaused) {
+    // 一時停止したら操作画面を出す(YouTube アプリと同じく、タップするまで出したまま)
+    if (isPaused) { sh.classList.add('show'); clearTimeout(hideTimer); }
+    else if (sh.classList.contains('show')) showControls();
+    fitStage();
+  }
   if (st === 1) { captionsOff(); for (const ms of [500, 1500, 3000, 6000]) setTimeout(captionsOff, ms); }
   syncUI();
   $('bigPP').innerHTML = st === 1 || st === 3 ? ICON_PAUSE : ICON_PLAY;
@@ -420,11 +428,12 @@ function showControls(ms = 3000) {
   const until = Date.now() + ms;
   if (until < holdUntil) return; // もっと長く出しておく予定があればそちらを優先
   clearTimeout(hideTimer);
+  if (sh.classList.contains('paused')) return; // 一時停止中は自動では消さない
   hideTimer = setTimeout(hideControls, ms);
 }
 function hideControls() {
   const s = $('shield');
-  if (!s || seeking) return;
+  if (!s || seeking || s.classList.contains('paused')) return;
   if (Date.now() < holdUntil) { hideTimer = setTimeout(hideControls, holdUntil - Date.now()); return; }
   s.classList.remove('show'); syncUI();
 }
@@ -446,7 +455,7 @@ function seekBy(delta) {
 
 function bindShield() {
   const sh = $('shield');
-  let lastTap = 0, lastSide = 0, streakUntil = 0, tapTimer = null;
+  let lastTap = 0, lastSide = 0, streakUntil = 0;
   sh.addEventListener('click', (e) => {
     if (e.target.closest('.bigpp, .ctrl, .cover')) return;
     // 左右どちら側か(回転していても動画の向きで判定できるよう要素内の座標を使う)
@@ -454,17 +463,19 @@ function bindShield() {
     const now = Date.now();
     if (side !== lastSide) { lastTap = 0; streakUntil = 0; lastSide = side; } // 反対側に変えたら数え直す
     if (now < streakUntil || now - lastTap < 300) { // ダブルタップ(続けてタップするとさらに15秒)
-      clearTimeout(tapTimer); lastTap = 0; streakUntil = now + 600;
+      lastTap = 0; streakUntil = now + 600;
       seekBy(side);
       return;
     }
     lastTap = now;
-    tapTimer = setTimeout(() => { // 1回だけのタップ: 一時停止ボタンと時間バーを出す/隠す
-      const s = $('shield'); if (!s) return;
-      if (s.classList.contains('show') && Date.now() >= holdUntil) { s.classList.remove('show'); syncUI(); } else showControls();
-    }, 300);
+    // 1回タップ: 一時停止ボタンと時間バーをすぐに出す/消す(続けてもう1回タップしたら上のダブルタップになる)
+    if (sh.classList.contains('show')) {
+      holdUntil = 0; clearTimeout(hideTimer);
+      sh.classList.remove('show'); syncUI();
+    } else showControls();
   });
-  $('bigPP').addEventListener('click', () => { togglePlay(); afterCommand(); });
+  // (アイコンを差し替えるので、タップが下の板に伝わって「消す」と扱われないよう止める)
+  $('bigPP').addEventListener('click', (e) => { e.stopPropagation(); togglePlay(); afterCommand(); });
   $('seek').addEventListener('input', () => { seeking = true; showControls(); updateBar(); });
   $('seek').addEventListener('change', () => {
     yt.time = Number($('seek').value); yt.at = Date.now();
@@ -582,27 +593,34 @@ function applyOrientation() {
   fitStage();
 }
 
-// 横画面でピンチで広げたとき(.zoom): 動画を画面の横幅いっぱいに広げる(iPhone は動画より横長なので上下が少し切れる)。
-// 広げていないときは YouTube が動画全体を真ん中に表示する(左右は黒)。
-// 切る量は上を多め(YouTube のタイトルが画面の外に出る)、下は少なめ(広告のスキップボタンを残す)
+// 動画をどこに出すかを決める。
+// ・横画面(既定): YouTube アプリと同じく動画全体を真ん中に表示(左右は黒)
+// ・横画面でピンチで広げたとき(.zoom): 横幅いっぱい(上下が少し切れる。上を多めに切ってタイトルを外に出す)
+// 一時停止中は YouTube がプレーヤーの上端・下端にタイトル・「その他の動画」・YouTube マークを出すので、
+// プレーヤーだけを上下に大きく伸ばして(動画の大きさと位置はそのまま)それらを画面の外に追い出す。
+// 再生中は伸ばさない(広告のスキップボタンがプレーヤーの右下に出るため)
 const CROP_TOP_SHARE = 0.78;
+const OVERSCAN = 160;
 function fitStage() {
   const stage = $('frame').querySelector('.stage');
   const ifr = stage && stage.querySelector('iframe');
   if (!ifr) return;
   const big = $('bigPP');
-  if (!$('player').classList.contains('land') || !$('player').classList.contains('zoom')) {
-    ifr.style.top = ''; ifr.style.height = '';
-    if (big) big.style.top = '';
-    return;
-  }
+  const pl = $('player');
   const W = stage.clientWidth, H = stage.clientHeight;
-  const h = W * 9 / 16;
-  const top = h > H ? -(h - H) * CROP_TOP_SHARE : (H - h) / 2;
-  ifr.style.height = h + 'px';
-  ifr.style.top = top + 'px';
+  let x = 0, y = 0, w = W, h = H;
+  if (pl.classList.contains('land')) {
+    if (pl.classList.contains('zoom') || W / H <= 16 / 9) {
+      w = W; h = W * 9 / 16;
+      y = h > H ? -(h - H) * CROP_TOP_SHARE : (H - h) / 2;
+    } else {
+      h = H; w = H * 16 / 9; x = (W - w) / 2;
+    }
+  }
+  const m = yt.started && yt.state === 2 ? OVERSCAN : 0;
+  Object.assign(ifr.style, { left: x + 'px', top: (y - m) + 'px', width: w + 'px', height: (h + 2 * m) + 'px' });
   // YouTube 自身の再生ボタンは動画の中心に出るので、こちらの真ん中ボタンもそこに合わせる
-  if (big) big.style.top = ((top + h / 2) / H * 100) + '%';
+  if (big) big.style.top = ((y + h / 2) / H * 100) + '%';
 }
 $('orientBtn').addEventListener('click', () => {
   localStorage.setItem(LAND_KEY, localStorage.getItem(LAND_KEY) === '0' ? '1' : '0');
