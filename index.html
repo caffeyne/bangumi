@@ -66,7 +66,7 @@
   .shield > * { position: absolute; pointer-events: none; }
   .shield.active .bigpp, .shield.active .ctrl, .shield.ended .cover { pointer-events: auto; }
   /* 再生中は右下の小さい範囲(広告のスキップボタンの場所)だけ YouTube を直接押せる */
-  .shield.active.playing:not(.show) { clip-path: polygon(0 0, 100% 0, 100% 62%, 72% 62%, 72% 100%, 0 100%); }
+  .shield.active:not(.show):not(.paused):not(.ended) { clip-path: polygon(0 0, 100% 0, 100% 62%, 72% 62%, 72% 100%, 0 100%); }
   .bigpp { left: 50%; top: 45%; transform: translate(-50%, -50%); width: 72px; height: 72px; border-radius: 50%;
     border: 0; background: rgba(0,0,0,.6); color: #fff; font-size: 26px; display: flex; align-items: center;
     justify-content: center; opacity: 0; visibility: hidden; transition: opacity .2s; }
@@ -104,6 +104,7 @@
   /* 横画面は全画面: 動画を画面いっぱいに出し、ボタンはタップしたときだけ左上に重ねて出す */
   #player.land { flex-direction: row; align-items: center; padding: 0; }
   #player.land .bar { position: absolute; top: 0; left: 0; z-index: 5; padding: 10px 12px; gap: 8px;
+    padding-left: calc(var(--inset-start, 0px) + 12px);
     opacity: 0; visibility: hidden; transition: opacity .2s; }
   #player.land.ui .bar { opacity: 1; visibility: visible; }
   #player.land .bar .spacer { display: none; }
@@ -114,7 +115,10 @@
   /* 縦持ちのときは画面ごと 90° 回して、iPhone を左に倒すと横画面で見られるようにする */
   @media (orientation: portrait) {
     #player.land { inset: auto; top: 0; left: var(--vw, 100vw); width: var(--vh, 100vh); height: var(--vw, 100vw);
-      transform-origin: 0 0; transform: rotate(90deg); }
+      transform-origin: 0 0; transform: rotate(90deg); --inset-start: env(safe-area-inset-top); }
+  }
+  @media (orientation: landscape) {
+    #player.land { --inset-start: env(safe-area-inset-left); }
   }
 </style>
 </head>
@@ -234,8 +238,9 @@ function showFrame(id) {
   clearInterval(listenTimer);
   Object.assign(yt, { state: -1, time: 0, at: Date.now(), duration: 0, started: false, ready: false });
   const params = new URLSearchParams({
-    // 自動再生などの設定を付けると iPhone で赤い ▶ が反応しなくなるため、最小限にする
-    playsinline: 1, rel: 0, enablejsapi: 1, origin: location.origin,
+    // controls=0: YouTube 側の操作画面(赤いバー・字幕ボタン・「その他の動画」)を出さない(実機で ▶ が効くのを確認済み)
+    // 自動再生(autoplay)を付けると iPhone で赤い ▶ が反応しなくなるので付けない
+    playsinline: 1, rel: 0, controls: 0, cc_load_policy: 0, iv_load_policy: 3, enablejsapi: 1, origin: location.origin,
   });
   const thumb = `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`;
   $('frame').innerHTML = `<div class="stage">
@@ -276,6 +281,8 @@ function syncUI() {
 
 // 字幕は出さない(再生が始まるたび・広告から本編に変わったときに消す)
 function captionsOff() {
+  ytCmd('setOption', ['captions', 'track', {}]);
+  ytCmd('setOption', ['cc', 'track', {}]);
   ytCmd('unloadModule', ['captions']);
   ytCmd('unloadModule', ['cc']);
 }
@@ -311,7 +318,7 @@ function setState(st) {
   sh.classList.toggle('playing', st === 1 || st === 3);
   sh.classList.toggle('paused', yt.started && st === 2);
   sh.classList.toggle('ended', yt.started && st === 0);
-  if (st === 1) { captionsOff(); setTimeout(captionsOff, 1500); }
+  if (st === 1) { captionsOff(); for (const ms of [500, 1500, 3000, 6000]) setTimeout(captionsOff, ms); }
   syncUI();
   const icon = st === 1 || st === 3 ? '❚❚' : '▶';
   $('ppBtn').textContent = icon; $('bigPP').textContent = icon;
