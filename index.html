@@ -62,12 +62,9 @@
   .shield { position: absolute; inset: 0; z-index: 2; pointer-events: none; touch-action: manipulation;
     -webkit-user-select: none; user-select: none; }
   .shield.active { pointer-events: auto; }
-  /* 「広告スキップ」を押した直後だけ、YouTube の画面を直接押せるようにする */
-  .shield.active.unlocked { pointer-events: none; }
-  .shield.unlocked .cover, .shield.unlocked .ctrl { display: none; }
-  .adhint { position: absolute; left: 10px; top: 10px; display: none; background: rgba(0,0,0,.75); color: #fff;
-    font-size: 13px; padding: 6px 10px; border-radius: 8px; }
-  .shield.unlocked .adhint { display: block; }
+  /* 再生中は右下(広告のスキップボタンが出る場所)だけ YouTube を直接押せるよう穴をあける。
+     一時停止・終了中(「その他の動画」が出るとき)は穴をふさいで全体を覆う */
+  .shield.active:not(.paused) { clip-path: polygon(0 0, 100% 0, 100% 66%, 68% 66%, 68% 100%, 0 100%); }
   .shield > * { pointer-events: none; }
   .shield.active .cover, .shield.active .ctrl { pointer-events: auto; }
   .hint { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; color: #fff; font-size: 13px;
@@ -81,7 +78,7 @@
     border: 2px solid #fff; color: #fff; font-size: 28px; display: flex; align-items: center; justify-content: center; }
   .cover span.again { width: auto; height: auto; padding: 12px 20px; border-radius: 999px; font-size: 16px; }
   .shield.paused .cover { display: flex; }
-  .ctrl { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 10px;
+  .ctrl { position: absolute; left: 0; right: 32%; bottom: 0; display: flex; align-items: center; gap: 10px;
     padding: 18px 12px 10px; background: linear-gradient(transparent, rgba(0,0,0,.75)); color: #fff;
     font-size: 13px; font-variant-numeric: tabular-nums; opacity: 0; transition: opacity .2s; visibility: hidden; }
   .shield.show .ctrl, .shield.paused .ctrl { opacity: 1; visibility: visible; }
@@ -136,7 +133,6 @@
   <div class="bar">
     <button id="close">← 戻る</button>
     <span class="spacer"></span>
-    <button id="adBtn">広告スキップ</button>
     <button id="orientBtn">横で見る</button>
     <button id="markBtn">未視聴にする</button>
   </div>
@@ -241,7 +237,6 @@ function ytCmd(func, args = []) {
 function showFrame(id) {
   clearInterval(listenTimer);
   Object.assign(yt, { state: -1, time: 0, at: Date.now(), duration: 0, started: false, ready: false });
-  clearInterval(unlockTimer); $('adBtn').disabled = false; $('adBtn').textContent = '広告スキップ';
   const params = new URLSearchParams({
     // 自動再生などの設定を付けると iPhone で赤い ▶ が反応しなくなるため、最小限にする
     playsinline: 1, rel: 0, enablejsapi: 1, origin: location.origin,
@@ -250,7 +245,6 @@ function showFrame(id) {
   $('frame').innerHTML = `<div class="stage">
     <iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?${params}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
     <div class="shield" id="shield">
-      <div class="adhint" id="adhint"></div>
       <div class="ripple l" id="rippleL">« 15秒</div>
       <div class="ripple r" id="rippleR">15秒 »</div>
       <div class="cover" id="cover" style="background-image:url('${thumb}')"><span id="coverBtn">▶</span></div>
@@ -321,28 +315,6 @@ function updateBar() {
 }
 setInterval(() => { if (current) updateBar(); }, 500);
 
-// 「広告スキップ」: 10秒間だけ YouTube の画面を直接押せるようにする(その間にスキップを押す)
-let unlockTimer = null;
-function unlockFor(sec) {
-  const sh = $('shield'); if (!sh) return;
-  clearInterval(unlockTimer);
-  let left = sec;
-  const tick = () => {
-    if (left <= 0 || !$('shield')) {
-      clearInterval(unlockTimer);
-      if ($('shield')) $('shield').classList.remove('unlocked');
-      $('adBtn').disabled = false; $('adBtn').textContent = '広告スキップ';
-      return;
-    }
-    $('adhint').textContent = `あと${left}秒、YouTube の画面を直接押せます(スキップを押してください)`;
-    $('adBtn').textContent = `あと${left}秒`;
-    left--;
-  };
-  sh.classList.add('unlocked');
-  $('adBtn').disabled = true;
-  tick();
-  unlockTimer = setInterval(tick, 1000);
-}
 
 window.addEventListener('message', (e) => {
   if (!yt.frame || e.source !== yt.frame.contentWindow) return;
@@ -431,7 +403,7 @@ function openPlayer(id) {
 
 function closePlayer(fromHistory) {
   if (!$('player').classList.contains('open')) return;
-  clearInterval(listenTimer); clearTimeout(bufTimer); clearInterval(unlockTimer);
+  clearInterval(listenTimer); clearTimeout(bufTimer);
   yt.frame = null; yt.started = false;
   document.body.classList.remove('playing');
   $('frame').innerHTML = '';
@@ -454,7 +426,6 @@ $('hideWatched').addEventListener('change', (e) => {
   localStorage.setItem(HIDE_KEY, e.target.checked ? '1' : '0'); renderList();
 });
 $('close').addEventListener('click', () => closePlayer(false));
-$('adBtn').addEventListener('click', () => unlockFor(10));
 $('markBtn').addEventListener('click', () => {
   if (watched.has(current.id)) watched.delete(current.id); else watched.add(current.id);
   saveWatched(); updateMarkBtn();
