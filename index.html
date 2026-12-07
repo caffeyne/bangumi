@@ -69,17 +69,17 @@
   .shield.active:not(.show):not(.paused):not(.ended) { clip-path: polygon(0 0, 100% 0, 100% 62%, 72% 62%, 72% 100%, 0 100%); }
   /* YouTube アプリに近い見た目: 操作を出すと動画全体をうっすら暗くし、真ん中に半透明の丸ボタン、
      下に「0:29 / 18:37」と画面幅いっぱいの細い赤いバー */
-  .dim { inset: 0; background: rgba(0,0,0,.32); opacity: 0; visibility: hidden; transition: opacity .2s; }
+  .dim { inset: 0; background: rgba(0,0,0,.12); opacity: 0; visibility: hidden; transition: opacity .2s; }
   /* 真ん中のボタンは、一時停止中に YouTube 自身が出す再生ボタン(動画の中心・直径 55px ほど)と同じ位置・ほぼ同じ大きさに重ねる */
   .bigpp { left: 50%; top: 50%; transform: translate(-50%, -50%); width: 64px; height: 64px; border-radius: 50%;
     border: 0; padding: 0; background: rgba(24,24,24,.93); color: #fff; display: flex; align-items: center;
     justify-content: center; opacity: 0; visibility: hidden; transition: opacity .2s; }
   .bigpp svg { width: 28px; height: 28px; fill: #fff; }
-  /* 上下はうっすらしたグラデーション(YouTube のタイトルや「その他の動画」が透けない程度) */
-  .topfade { left: 0; right: 0; top: 0; height: 26%;
-    background: linear-gradient(rgba(0,0,0,.96), rgba(0,0,0,.85) 40%, transparent); opacity: 0; visibility: hidden; transition: opacity .2s; }
+  /* 上下はうっすらしたグラデーション。横画面では YouTube のタイトルは画面の外に出るので上は薄くてよい */
+  .topfade { left: 0; right: 0; top: 0; height: 22%;
+    background: linear-gradient(rgba(0,0,0,.5), transparent); opacity: 0; visibility: hidden; transition: opacity .2s; }
   .ctrl { left: 0; right: 0; bottom: 0; height: 30%; display: flex; flex-direction: column; justify-content: flex-end;
-    padding: 0 14px 4px; background: linear-gradient(transparent, rgba(0,0,0,.75) 40%, rgba(0,0,0,.96) 75%);
+    padding: 0 14px 4px; background: linear-gradient(transparent, rgba(0,0,0,.35) 45%, rgba(0,0,0,.85) 80%);
     color: #fff; font-size: 12px; font-variant-numeric: tabular-nums; opacity: 0; visibility: hidden; transition: opacity .2s; }
   .ctrl .time { padding: 0 2px 2px; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
   .ctrl .time .dur { color: rgba(255,255,255,.7); }
@@ -122,7 +122,8 @@
   #player.land .bar .spacer { display: none; }
   #player.land .bar button { background: rgba(0,0,0,.6); border-color: rgba(255,255,255,.25); }
   #player.land .frame { flex: 1; height: 100%; display: flex; align-items: center; justify-content: center; min-width: 0; }
-  #player.land .stage { width: auto; height: 100%; max-width: 100%; }
+  /* 画面の端まで使う: 動画を横幅いっぱいに広げ、はみ出た上下は切る(位置は JS の fitStage で決める) */
+  #player.land .stage { width: 100%; height: 100%; aspect-ratio: auto; }
   #player.land .ptitle, #player.land .psub, #player.land .pstatus { display: none; }
   /* 縦持ちのときは画面ごと 90° 回して、iPhone を左に倒すと横画面で見られるようにする */
   @media (orientation: portrait) {
@@ -503,6 +504,29 @@ function applyOrientation() {
   // 再生が始まるまでは縦のまま(回した状態だと YouTube の ▶ がタップできないことがあるため)
   $('player').classList.toggle('land', land && yt.started);
   $('orientBtn').textContent = land ? '縦で見る' : '横で見る';
+  fitStage();
+}
+
+// 横画面: 動画を画面の横幅いっぱいに広げる(iPhone は動画より横長なので上下が少し切れる)。
+// 切る量は上を多め(YouTube のタイトルが画面の外に出る)、下は少なめ(広告のスキップボタンを残す)
+const CROP_TOP_SHARE = 0.78;
+function fitStage() {
+  const stage = $('frame').querySelector('.stage');
+  const ifr = stage && stage.querySelector('iframe');
+  if (!ifr) return;
+  const big = $('bigPP');
+  if (!$('player').classList.contains('land')) {
+    ifr.style.top = ''; ifr.style.height = '';
+    if (big) big.style.top = '';
+    return;
+  }
+  const W = stage.clientWidth, H = stage.clientHeight;
+  const h = W * 9 / 16;
+  const top = h > H ? -(h - H) * CROP_TOP_SHARE : (H - h) / 2;
+  ifr.style.height = h + 'px';
+  ifr.style.top = top + 'px';
+  // YouTube 自身の再生ボタンは動画の中心に出るので、こちらの真ん中ボタンもそこに合わせる
+  if (big) big.style.top = ((top + h / 2) / H * 100) + '%';
 }
 $('orientBtn').addEventListener('click', () => {
   localStorage.setItem(LAND_KEY, localStorage.getItem(LAND_KEY) === '0' ? '1' : '0');
@@ -512,6 +536,7 @@ $('orientBtn').addEventListener('click', () => {
 function setViewport() {
   document.documentElement.style.setProperty('--vw', innerWidth + 'px');
   document.documentElement.style.setProperty('--vh', innerHeight + 'px');
+  requestAnimationFrame(fitStage);
 }
 addEventListener('resize', setViewport);
 if (window.visualViewport) visualViewport.addEventListener('resize', setViewport);
