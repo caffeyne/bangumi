@@ -3,19 +3,22 @@
     "name": "毎週キングコング",
     "id": "UCgm5JFYUWqVTQKH15D8eqFg",
     "resolvedFrom": "search: 毎週キングコング",
-    "title": "毎週キングコング"
+    "title": "毎週キングコング",
+    "max": 5
   },
   {
     "name": "吉田伊織",
     "id": "UCoTAejmzkc4Xmkmfum1EwEg",
     "resolvedFrom": "search: 吉田伊織 テニス",
-    "title": "吉田伊織 | iori legend "
+    "title": "吉田伊織 | iori legend ",
+    "max": 1
   },
   {
     "name": "佐藤翔吾",
     "id": "UCTD-ii856wzLKBg5b-DQQBQ",
     "resolvedFrom": "search: 佐藤翔吾 テニス",
-    "title": "佐藤翔吾 Shogo Sato"
+    "title": "佐藤翔吾 Shogo Sato",
+    "max": 1
   },
   {
     "name": "だいふく",
@@ -26,6 +29,7 @@
       "Pokémon Sleep",
       "ポケモン スリープ"
     ],
-    "title": "だいふくチャンネル"
+    "title": "だいふくチャンネル",
+    "max": 1
   }
 ]

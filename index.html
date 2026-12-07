@@ -54,8 +54,37 @@
   .bar button { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 8px;
     padding: 8px 12px; font: inherit; font-size: 14px; }
   .bar .spacer { flex: 1; }
-  .frame { width: 100%; aspect-ratio: 16/9; background: #000; }
-  .frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .frame { width: 100%; background: #000; }
+  .stage { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; overflow: hidden; }
+  .stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  /* 動画の上にかぶせる透明な板。YouTube 側(関連動画・リンク)には一切触れられないようにする */
+  .shield { position: absolute; inset: 0; z-index: 2; pointer-events: none; touch-action: manipulation;
+    -webkit-user-select: none; user-select: none; }
+  .shield.active { pointer-events: auto; }
+  .shield > * { pointer-events: none; }
+  .shield.active .cover, .shield.active .ctrl { pointer-events: auto; }
+  .hint { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; color: #fff; font-size: 13px;
+    text-shadow: 0 1px 3px #000; }
+  .shield.active .hint { display: none; }
+  /* 一時停止・終了中は動画を完全に隠す(YouTube の「その他の動画」を見せない) */
+  .cover { position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    background: #000 center / cover no-repeat; }
+  .cover::before { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.45); }
+  .cover span { position: relative; width: 72px; height: 72px; border-radius: 50%; background: rgba(0,0,0,.6);
+    border: 2px solid #fff; color: #fff; font-size: 28px; display: flex; align-items: center; justify-content: center; }
+  .cover span.again { width: auto; height: auto; padding: 12px 20px; border-radius: 999px; font-size: 16px; }
+  .shield.paused .cover { display: flex; }
+  .ctrl { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 10px;
+    padding: 18px 12px 10px; background: linear-gradient(transparent, rgba(0,0,0,.75)); color: #fff;
+    font-size: 13px; font-variant-numeric: tabular-nums; opacity: 0; transition: opacity .2s; visibility: hidden; }
+  .shield.show .ctrl, .shield.paused .ctrl { opacity: 1; visibility: visible; }
+  .ctrl button { background: none; border: 0; color: #fff; font-size: 20px; width: 36px; padding: 0; }
+  .ctrl input { flex: 1; accent-color: var(--accent); }
+  .ripple { position: absolute; top: 0; bottom: 0; width: 40%; display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 18px; font-weight: 600; background: rgba(255,255,255,.12); opacity: 0; transition: opacity .3s; }
+  .ripple.l { left: 0; border-radius: 0 50% 50% 0; }
+  .ripple.r { right: 0; border-radius: 50% 0 0 50%; }
+  .ripple.on { opacity: 1; transition: none; }
   .ptitle { padding: 12px 16px; font-size: 16px; line-height: 1.5; }
   .psub { padding: 0 16px; color: var(--sub); font-size: 13px; }
 
@@ -64,8 +93,8 @@
   #player.land .bar { flex-direction: column; align-self: stretch; justify-content: center; gap: 12px; padding: 12px 8px; width: 96px; flex: none; }
   #player.land .bar .spacer { display: none; }
   #player.land .bar button { padding: 10px 6px; font-size: 13px; width: 100%; }
-  #player.land .frame { flex: 1; height: 100%; aspect-ratio: auto; display: flex; align-items: center; }
-  #player.land .frame iframe { height: auto; max-height: 100%; aspect-ratio: 16/9; margin: 0 auto; }
+  #player.land .frame { flex: 1; height: 100%; display: flex; align-items: center; justify-content: center; min-width: 0; }
+  #player.land .stage { width: auto; height: 100%; max-width: 100%; }
   #player.land .ptitle, #player.land .psub { display: none; }
   /* 縦持ちのときは画面ごと 90° 回して、iPhone を左に倒すと横画面で見られるようにする */
   @media (orientation: portrait) {
@@ -178,12 +207,143 @@ function updateMarkBtn() {
   $('markBtn').textContent = watched.has(current.id) ? '未視聴にする' : '見たにする';
 }
 
+// ---- 自作の操作画面(YouTube の操作ボタン・関連動画は使わない) ----
+const yt = { frame: null, state: -1, time: 0, at: 0, duration: 0, started: false, ready: false };
+let hideTimer = null, tapTimer = null, lastTap = 0, streakUntil = 0, listenTimer = null;
+
+function fmtTime(t) {
+  t = Math.max(0, Math.floor(t || 0));
+  const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = String(t % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
+}
+function nowTime() { // 再生中は前回の報告からの経過時間を足して推定する
+  return yt.state === 1 ? yt.time + (Date.now() - yt.at) / 1000 : yt.time;
+}
+function ytCmd(func, args = []) {
+  if (yt.frame) yt.frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args, id: 1, channel: 'widget' }), '*');
+}
+
 function showFrame(id) {
-  // 横画面モードではページ側で回して全画面にしているので、YouTube の全画面ボタン
-  // (iPhone 標準プレーヤーに切り替わり、向きのロック中は縦のままになる)は出さない
-  const land = $('player').classList.contains('land');
-  const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?playsinline=1&rel=0&autoplay=1${land ? '&fs=0' : ''}`;
-  $('frame').innerHTML = `<iframe src="${src}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  clearInterval(listenTimer);
+  Object.assign(yt, { state: -1, time: 0, at: Date.now(), duration: 0, started: false, ready: false });
+  const params = new URLSearchParams({
+    playsinline: 1, autoplay: 1, rel: 0, controls: 0, fs: 0, iv_load_policy: 3, disablekb: 1,
+    enablejsapi: 1, origin: location.origin,
+  });
+  const thumb = `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`;
+  $('frame').innerHTML = `<div class="stage">
+    <iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?${params}" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <div class="shield" id="shield">
+      <div class="hint">動画をタップして再生</div>
+      <div class="ripple l" id="rippleL">« 15秒</div>
+      <div class="ripple r" id="rippleR">15秒 »</div>
+      <div class="cover" id="cover" style="background-image:url('${thumb}')"><span id="coverBtn">▶</span></div>
+      <div class="ctrl" id="ctrl">
+        <button id="ppBtn" aria-label="再生/一時停止">▶</button>
+        <span id="tNow">0:00</span>
+        <input type="range" id="seek" min="0" max="0" step="1" value="0">
+        <span id="tDur">0:00</span>
+      </div>
+    </div>
+  </div>`;
+  yt.frame = $('frame').querySelector('iframe');
+  // YouTube に「状態を教えて」と伝える(返事が来るまで繰り返す)
+  let tries = 0;
+  listenTimer = setInterval(() => {
+    if (!yt.frame || yt.ready || ++tries > 60) return clearInterval(listenTimer);
+    yt.frame.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*');
+    ytCmd('addEventListener', ['onStateChange']);
+  }, 250);
+  bindShield();
+}
+
+function setState(st) {
+  if (typeof st !== 'number') return;
+  yt.time = nowTime(); yt.at = Date.now();
+  yt.state = st;
+  if (st === 1 || st === 3) yt.started = true;
+  const sh = $('shield'); if (!sh) return;
+  sh.classList.toggle('active', yt.started);
+  const paused = yt.started && (st === 2 || st === 0);
+  sh.classList.toggle('paused', paused);
+  $('coverBtn').textContent = st === 0 ? 'もう一度見る' : '▶';
+  $('coverBtn').classList.toggle('again', st === 0);
+  $('ppBtn').textContent = st === 1 || st === 3 ? '❚❚' : '▶';
+  updateBar();
+}
+
+function updateBar() {
+  if (!$('seek')) return;
+  const t = nowTime();
+  if (yt.duration) { $('seek').max = Math.floor(yt.duration); $('tDur').textContent = fmtTime(yt.duration); }
+  if (!seeking) $('seek').value = Math.floor(t);
+  $('tNow').textContent = fmtTime(seeking ? $('seek').value : t);
+}
+setInterval(() => { if (current) updateBar(); }, 500);
+
+window.addEventListener('message', (e) => {
+  if (!yt.frame || e.source !== yt.frame.contentWindow) return;
+  let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
+  if (!d || !d.event) return;
+  if (d.event === 'onReady' || d.event === 'initialDelivery') yt.ready = true;
+  if (d.event === 'onStateChange') setState(d.info);
+  if ((d.event === 'infoDelivery' || d.event === 'initialDelivery') && d.info) {
+    yt.ready = true;
+    if (typeof d.info.duration === 'number' && d.info.duration > 0) yt.duration = d.info.duration;
+    if (typeof d.info.currentTime === 'number') { yt.time = d.info.currentTime; yt.at = Date.now(); }
+    if (typeof d.info.playerState === 'number' && d.info.playerState !== yt.state) setState(d.info.playerState);
+    updateBar();
+  }
+});
+
+function play() {
+  if (yt.state === 0) { ytCmd('seekTo', [0, true]); yt.time = 0; }
+  ytCmd('playVideo');
+}
+function togglePlay() { if (yt.state === 1 || yt.state === 3) ytCmd('pauseVideo'); else play(); }
+
+function showControls() {
+  const sh = $('shield'); sh.classList.add('show');
+  clearTimeout(hideTimer);
+  hideTimer = setTimeout(() => sh.classList.remove('show'), 3000);
+}
+
+function seekBy(delta) {
+  const max = yt.duration ? yt.duration - 1 : Infinity;
+  const t = Math.min(max, Math.max(0, nowTime() + delta));
+  ytCmd('seekTo', [t, true]);
+  yt.time = t; yt.at = Date.now();
+  const r = $(delta < 0 ? 'rippleL' : 'rippleR');
+  r.classList.add('on'); setTimeout(() => r.classList.remove('on'), 350);
+  updateBar();
+}
+
+let seeking = false;
+function bindShield() {
+  const sh = $('shield');
+  sh.addEventListener('click', (e) => {
+    if (e.target.closest('.ctrl')) return;
+    if (e.target.closest('.cover')) { play(); return; }
+    // 左右どちら側か(回転していても動画の向きで判定できるよう要素内の座標を使う)
+    const side = e.offsetX / sh.clientWidth < 0.5 ? -15 : 15;
+    const now = Date.now();
+    if (now < streakUntil || now - lastTap < 300) { // ダブルタップ(続けてタップするとさらに送る)
+      clearTimeout(tapTimer); lastTap = 0; streakUntil = now + 600;
+      seekBy(side);
+      return;
+    }
+    lastTap = now;
+    tapTimer = setTimeout(() => {
+      const s = $('shield'); if (!s) return;
+      if (s.classList.contains('show')) s.classList.remove('show'); else showControls();
+    }, 300);
+  });
+  $('ppBtn').addEventListener('click', () => { togglePlay(); showControls(); });
+  $('seek').addEventListener('input', () => { seeking = true; showControls(); updateBar(); });
+  $('seek').addEventListener('change', () => {
+    yt.time = Number($('seek').value); yt.at = Date.now();
+    ytCmd('seekTo', [yt.time, true]); seeking = false; showControls();
+  });
 }
 
 function openPlayer(id) {
@@ -200,6 +360,8 @@ function openPlayer(id) {
 
 function closePlayer(fromHistory) {
   if (!$('player').classList.contains('open')) return;
+  clearInterval(listenTimer);
+  yt.frame = null;
   $('frame').innerHTML = '';
   $('player').classList.remove('open');
   current = null;
@@ -236,7 +398,6 @@ function applyOrientation() {
 $('orientBtn').addEventListener('click', () => {
   localStorage.setItem(LAND_KEY, localStorage.getItem(LAND_KEY) === '0' ? '1' : '0');
   applyOrientation();
-  if (current) showFrame(current.id);
 });
 // iPhone のアドレスバー等を除いた実際の画面サイズ(回転レイアウト用)
 function setViewport() {
