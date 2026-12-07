@@ -66,7 +66,11 @@
      一時停止・終了中(「その他の動画」が出るとき)は穴をふさいで全体を覆う */
   .shield.active:not(.paused) { clip-path: polygon(0 0, 100% 0, 100% 66%, 68% 66%, 68% 100%, 0 100%); }
   .shield > * { pointer-events: none; }
-  .shield.active .cover, .shield.active .ctrl { pointer-events: auto; }
+  .shield.active .cover, .shield.active .ctrl, .shield.active .bigpp { pointer-events: auto; }
+  .bigpp { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); width: 76px; height: 76px;
+    border-radius: 50%; border: 2px solid #fff; background: rgba(0,0,0,.55); color: #fff; font-size: 28px;
+    display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: opacity .2s; }
+  .shield.show:not(.paused) .bigpp { opacity: 1; visibility: visible; }
   .hint { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; color: #fff; font-size: 13px;
     text-shadow: 0 1px 3px #000; }
   .shield.active .hint { display: none; }
@@ -248,6 +252,7 @@ function showFrame(id) {
       <div class="ripple l" id="rippleL">« 15秒</div>
       <div class="ripple r" id="rippleR">15秒 »</div>
       <div class="cover" id="cover" style="background-image:url('${thumb}')"><span id="coverBtn">▶</span></div>
+      <button class="bigpp" id="bigPP" aria-label="一時停止">❚❚</button>
       <div class="ctrl" id="ctrl">
         <button id="ppBtn" aria-label="再生/一時停止">▶</button>
         <span id="tNow">0:00</span>
@@ -303,6 +308,7 @@ function setState(st) {
   $('coverBtn').textContent = st === 0 ? 'もう一度見る' : '▶';
   $('coverBtn').classList.toggle('again', st === 0);
   $('ppBtn').textContent = st === 1 || st === 3 ? '❚❚' : '▶';
+  $('bigPP').textContent = st === 1 || st === 3 ? '❚❚' : '▶';
   updateBar();
 }
 
@@ -320,14 +326,16 @@ window.addEventListener('message', (e) => {
   if (!yt.frame || e.source !== yt.frame.contentWindow) return;
   let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
   if (!d || !d.event) return;
-  if (d.event === 'onReady' || d.event === 'initialDelivery') yt.ready = true;
+  if (['onReady', 'initialDelivery', 'infoDelivery'].includes(d.event) && !yt.ready) {
+    yt.ready = true;
+    ytCmd('addEventListener', ['onStateChange']); // 一時停止などを知らせてもらう
+  }
   if (d.event === 'onStateChange') setState(d.info);
   if (d.event === 'onError') {
     yt.started = false; applyOrientation();
     setStatus(YT_ERRORS[d.info] || `再生できませんでした(エラー ${d.info})`, true);
   }
   if ((d.event === 'infoDelivery' || d.event === 'initialDelivery') && d.info) {
-    yt.ready = true;
     if (typeof d.info.duration === 'number' && d.info.duration > 0) yt.duration = d.info.duration;
     if (typeof d.info.currentTime === 'number') { yt.time = d.info.currentTime; yt.at = Date.now(); }
     if (typeof d.info.playerState === 'number' && d.info.playerState !== yt.state) setState(d.info.playerState);
@@ -339,7 +347,11 @@ function play() {
   if (yt.state === 0) { ytCmd('seekTo', [0, true]); yt.time = 0; }
   ytCmd('playVideo');
 }
-function togglePlay() { if (yt.state === 1 || yt.state === 3) ytCmd('pauseVideo'); else play(); }
+function pause() {
+  ytCmd('pauseVideo');
+  setState(2); // 知らせを待たずにすぐ覆う(「その他の動画」を見せない)
+}
+function togglePlay() { if (yt.state === 1 || yt.state === 3) pause(); else play(); }
 
 function showControls() {
   const sh = $('shield'); sh.classList.add('show');
@@ -361,7 +373,7 @@ let seeking = false;
 function bindShield() {
   const sh = $('shield');
   sh.addEventListener('click', (e) => {
-    if (e.target.closest('.ctrl')) return;
+    if (e.target.closest('.ctrl, .bigpp')) return;
     if (e.target.closest('.cover')) { play(); return; }
     // 左右どちら側か(回転していても動画の向きで判定できるよう要素内の座標を使う)
     const side = e.offsetX / sh.clientWidth < 0.5 ? -15 : 15;
@@ -378,6 +390,7 @@ function bindShield() {
     }, 300);
   });
   $('ppBtn').addEventListener('click', () => { togglePlay(); showControls(); });
+  $('bigPP').addEventListener('click', () => { togglePlay(); showControls(); });
   $('seek').addEventListener('input', () => { seeking = true; showControls(); updateBar(); });
   $('seek').addEventListener('change', () => {
     yt.time = Number($('seek').value); yt.at = Date.now();
