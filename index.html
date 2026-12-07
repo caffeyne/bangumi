@@ -67,25 +67,28 @@
   .shield.active .bigpp, .shield.active .ctrl, .shield.ended .cover { pointer-events: auto; }
   /* 再生中は右下の小さい範囲(広告のスキップボタンの場所)だけ YouTube を直接押せる */
   .shield.active:not(.show):not(.paused):not(.ended) { clip-path: polygon(0 0, 100% 0, 100% 62%, 72% 62%, 72% 100%, 0 100%); }
-  /* 一時停止中は YouTube 自身の再生ボタンが動画のちょうど真ん中に出るので、同じ位置に不透明で大きめに重ねて隠す */
-  .bigpp { left: 50%; top: 50%; transform: translate(-50%, -50%); width: 96px; height: 96px; border-radius: 50%;
-    border: 0; background: #1c1c1e; box-shadow: 0 0 0 6px #1c1c1e; color: #fff; font-size: 32px; display: flex; align-items: center;
+  /* YouTube アプリに近い見た目: 操作を出すと動画全体をうっすら暗くし、真ん中に半透明の丸ボタン、
+     下に「0:29 / 18:37」と画面幅いっぱいの細い赤いバー */
+  .dim { inset: 0; background: rgba(0,0,0,.32); opacity: 0; visibility: hidden; transition: opacity .2s; }
+  /* 真ん中のボタンは、一時停止中に YouTube 自身が出す再生ボタン(動画の中心・直径 55px ほど)と同じ位置・ほぼ同じ大きさに重ねる */
+  .bigpp { left: 50%; top: 50%; transform: translate(-50%, -50%); width: 64px; height: 64px; border-radius: 50%;
+    border: 0; padding: 0; background: rgba(24,24,24,.93); color: #fff; display: flex; align-items: center;
     justify-content: center; opacity: 0; visibility: hidden; transition: opacity .2s; }
-  /* 下の帯: 自作の時間バー。YouTube 側のバーが出ても隠れるよう濃い影を敷く */
-  .ctrl { left: 0; right: 0; bottom: 0; height: 30%; display: flex; align-items: flex-end; gap: 10px;
-    padding: 0 16px 10px; background: linear-gradient(transparent, rgba(0,0,0,.9) 40%, #000 55%);
-    color: #fff; font-size: 13px; font-variant-numeric: tabular-nums; opacity: 0; visibility: hidden; transition: opacity .2s; }
-  /* 上の帯: 一時停止中に YouTube のタイトル等が透けないよう隠す */
-  .topfade { left: 0; right: 0; top: 0; height: 24%; background: linear-gradient(#000 45%, transparent);
-    opacity: 0; visibility: hidden; transition: opacity .2s; }
-  .shield.show .bigpp, .shield.paused .bigpp, .shield.show .ctrl, .shield.paused .ctrl,
+  .bigpp svg { width: 28px; height: 28px; fill: #fff; }
+  /* 上下はうっすらしたグラデーション(YouTube のタイトルや「その他の動画」が透けない程度) */
+  .topfade { left: 0; right: 0; top: 0; height: 26%;
+    background: linear-gradient(rgba(0,0,0,.96), rgba(0,0,0,.85) 40%, transparent); opacity: 0; visibility: hidden; transition: opacity .2s; }
+  .ctrl { left: 0; right: 0; bottom: 0; height: 30%; display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 0 14px 4px; background: linear-gradient(transparent, rgba(0,0,0,.75) 40%, rgba(0,0,0,.96) 75%);
+    color: #fff; font-size: 12px; font-variant-numeric: tabular-nums; opacity: 0; visibility: hidden; transition: opacity .2s; }
+  .ctrl .time { padding: 0 2px 2px; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+  .ctrl .time .dur { color: rgba(255,255,255,.7); }
+  .shield.show .dim, .shield.paused .dim, .shield.show .bigpp, .shield.paused .bigpp, .shield.show .ctrl, .shield.paused .ctrl,
   .shield.show .topfade, .shield.paused .topfade { opacity: 1; visibility: visible; }
-  .ctrl > * { margin-bottom: 4px; }
-  .ctrl button { background: none; border: 0; color: #fff; font-size: 18px; width: 30px; padding: 0; }
-  .ctrl input { flex: 1; height: 28px; margin: 0; -webkit-appearance: none; appearance: none; background: transparent; }
-  .ctrl input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px;
-    background: linear-gradient(to right, #f00 var(--p, 0%), rgba(255,255,255,.35) var(--p, 0%)); }
-  .ctrl input::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px;
+  .ctrl input { width: 100%; height: 22px; margin: 0; -webkit-appearance: none; appearance: none; background: transparent; }
+  .ctrl input::-webkit-slider-runnable-track { height: 3px; border-radius: 2px;
+    background: linear-gradient(to right, #f00 var(--p, 0%), rgba(255,255,255,.3) var(--p, 0%)); }
+  .ctrl input::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; margin-top: -5px;
     border-radius: 50%; background: #f00; border: 0; }
   .ripple { top: 0; bottom: 0; width: 40%; display: flex; align-items: center; justify-content: center;
     color: #fff; font-size: 16px; font-weight: 600; text-shadow: 0 1px 3px #000; background: rgba(255,255,255,.15);
@@ -255,14 +258,14 @@ function showFrame(id) {
   $('frame').innerHTML = `<div class="stage">
     <iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?${params}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
     <div class="shield" id="shield">
+      <div class="dim"></div>
       <div class="topfade"></div>
       <div class="ripple l" id="rippleL">« 15秒</div>
       <div class="ripple r" id="rippleR">15秒 »</div>
-      <button class="bigpp" id="bigPP" aria-label="再生/一時停止">❚❚</button>
+      <button class="bigpp" id="bigPP" aria-label="再生/一時停止"></button>
       <div class="ctrl" id="ctrl">
-        <span id="tNow">0:00</span>
+        <div class="time"><span id="tNow">0:00</span><span class="dur"> / <span id="tDur">0:00</span></span></div>
         <input type="range" id="seek" min="0" max="0" step="1" value="0">
-        <span id="tDur">0:00</span>
       </div>
       <div class="cover" id="cover" style="background-image:url('${thumb}')"><span>もう一度見る</span></div>
     </div>
@@ -329,10 +332,12 @@ function setState(st) {
   sh.classList.toggle('ended', yt.started && st === 0);
   if (st === 1) { captionsOff(); for (const ms of [500, 1500, 3000, 6000]) setTimeout(captionsOff, ms); }
   syncUI();
-  const icon = st === 1 || st === 3 ? '❚❚' : '▶';
-  $('bigPP').textContent = icon;
+  $('bigPP').innerHTML = st === 1 || st === 3 ? ICON_PAUSE : ICON_PLAY;
   updateBar();
 }
+
+const ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
+const ICON_PAUSE = '<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
 
 function fmtTime(t) {
   t = Math.max(0, Math.floor(t || 0));
