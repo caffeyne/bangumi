@@ -4,10 +4,24 @@
    "key": "UCgm5JFYUWqVTQKH15D8eqFg",
    "name": "毎週キングコング",
    "title": "毎週キングコング"
+  },
+  {
+   "key": "UCoTAejmzkc4Xmkmfum1EwEg",
+   "name": "吉田伊織",
+   "title": "吉田伊織 | iori legend "
   }
  ],
- "errors": [],
+ "errors": [
+  "佐藤翔吾: 404 https://www.youtube.com/@shogotennischannel"
+ ],
  "videos": [
+  {
+   "id": "hnT0Qbzc8Rg",
+   "title": "かなり良いテニスになってきました。引き続き集中して頑張ります。",
+   "published": "2026-12-07T10:00:04+00:00",
+   "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
+   "short": false
+  },
   {
    "id": "SZ-iHdrgRbA",
    "title": "【暴力】信じられないくらい怒ってます…",
@@ -16,10 +30,94 @@
    "short": false
   },
   {
+   "id": "Ha4q5AOfRlM",
+   "title": "進化したフォアハンドで覚醒なるか！？【けんしん中級大会1回戦】",
+   "published": "2026-12-06T10:00:12+00:00",
+   "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
+   "short": false
+  },
+  {
+   "id": "OOfF4X2_Muc",
+   "title": "昨日も応援ありがとうございました！今日はけんしんの中級大会優勝に向けて練習を手伝いました",
+   "published": "2026-12-05T10:00:03+00:00",
+   "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
+   "short": false
+  },
+  {
+   "id": "qAHgwYcu8qo",
+   "title": "【決勝戦】また名勝負が生まれました",
+   "published": "2026-12-04T10:01:04+00:00",
+   "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
+   "short": false
+  },
+  {
+   "id": "8QeG9Gu-og0",
+   "title": "準決勝の結果報告です【VSプロ】",
+   "published": "2026-12-03T10:00:22+00:00",
+   "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
+   "short": false
+  },
+  {
+   "id": "3odl5uwvqLo",
+   "title": "試合3回戦",
+   "published": "2026-12-02T10:00:30+00:00",
+   "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
+   "short": false
+  },
+  {
+   "id": "YQYpnmgiJSQ",
+   "title": "進化したフォアハンドで試合1回戦に挑みました",
+   "published": "2026-12-01T10:00:18+00:00",
+   "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
+   "short": false
+  },
+  {
+   "id": "3TUF5yK_cvw",
+   "title": "明日から始まる試合に向けて",
+   "published": "2026-11-30T10:00:21+00:00",
+   "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
+   "short": false
+  },
+  {
+   "id": "HpoJ62SoKH0",
+   "title": "火曜日の試合に向けて練習",
+   "published": "2026-11-29T13:00:29+00:00",
+   "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
+   "short": false
+  },
+  {
    "id": "MaUmEFwJtjU",
    "title": "【大緊急】助けて下さい…",
    "published": "2026-11-29T13:00:01+00:00",
    "channel": "UCgm5JFYUWqVTQKH15D8eqFg",
+   "short": false
+  },
+  {
+   "id": "vVClafr_d34",
+   "title": "練習後にスタバのコーヒーを賭けてタイブレーク対決したら白熱した戦いになった",
+   "published": "2026-11-29T10:00:29+00:00",
+   "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
+   "short": false
+  },
+  {
+   "id": "flVhRTUo44Q",
+   "title": "強いメンバーが集まる実業団チームに練習参加しました",
+   "published": "2026-11-28T11:00:11+00:00",
+   "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
+   "short": false
+  },
+  {
+   "id": "ZOLGXutkhag",
+   "title": "次の大会に向けて練習してます【サーブ、リターン、アグレッシブ】",
+   "published": "2026-11-26T10:00:05+00:00",
+   "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
+   "short": false
+  },
+  {
+   "id": "rhIZiUThhWY",
+   "title": "誰だこの外国人！？200キロ越えのサーブを打つ超強敵外国人と初戦で激突しました",
+   "published": "2026-11-25T10:00:04+00:00",
+   "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
    "short": false
   },
   {
@@ -114,5 +212,5 @@
    "short": false
   }
  ],
- "checkedAt": "2026-12-07T11:56:21.481Z"
+ "checkedAt": "2026-12-07T12:52:28.382Z"
 }
