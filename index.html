@@ -58,6 +58,24 @@
   .frame iframe { width: 100%; height: 100%; border: 0; display: block; }
   .ptitle { padding: 12px 16px; font-size: 16px; line-height: 1.5; }
   .psub { padding: 0 16px; color: var(--sub); font-size: 13px; }
+
+  /* 横画面レイアウト: 左に操作ボタン、真ん中に動画 */
+  #player.land { flex-direction: row; align-items: center; padding: 0; }
+  #player.land .bar { flex-direction: column; align-self: stretch; justify-content: center; gap: 12px; padding: 12px 8px; width: 96px; flex: none; }
+  #player.land .bar .spacer { display: none; }
+  #player.land .bar button { padding: 10px 6px; font-size: 13px; width: 100%; }
+  #player.land .frame { flex: 1; height: 100%; aspect-ratio: auto; display: flex; align-items: center; }
+  #player.land .frame iframe { height: auto; max-height: 100%; aspect-ratio: 16/9; margin: 0 auto; }
+  #player.land .ptitle, #player.land .psub { display: none; }
+  /* 縦持ちのときは画面ごと 90° 回して、iPhone を左に倒すと横画面で見られるようにする */
+  @media (orientation: portrait) {
+    #player.land { inset: auto; top: 0; left: var(--vw, 100vw); width: var(--vh, 100vh); height: var(--vw, 100vw);
+      transform-origin: 0 0; transform: rotate(90deg);
+      padding-left: env(safe-area-inset-top); padding-right: env(safe-area-inset-bottom); }
+  }
+  @media (orientation: landscape) {
+    #player.land { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+  }
 </style>
 </head>
 <body>
@@ -76,6 +94,7 @@
   <div class="bar">
     <button id="close">← 戻る</button>
     <span class="spacer"></span>
+    <button id="orientBtn">横で見る</button>
     <button id="markBtn">未視聴にする</button>
   </div>
   <div class="frame" id="frame"></div>
@@ -199,6 +218,26 @@ $('markBtn').addEventListener('click', () => {
   saveWatched(); updateMarkBtn();
 });
 window.addEventListener('popstate', () => closePlayer(true));
+
+// 横画面(既定)と縦画面の切り替え。選んだ方を覚えておく
+const LAND_KEY = 'bangumi.landscape';
+function applyOrientation() {
+  const land = localStorage.getItem(LAND_KEY) !== '0';
+  $('player').classList.toggle('land', land);
+  $('orientBtn').textContent = land ? '縦で見る' : '横で見る';
+}
+$('orientBtn').addEventListener('click', () => {
+  localStorage.setItem(LAND_KEY, localStorage.getItem(LAND_KEY) === '0' ? '1' : '0');
+  applyOrientation();
+});
+// iPhone のアドレスバー等を除いた実際の画面サイズ(回転レイアウト用)
+function setViewport() {
+  document.documentElement.style.setProperty('--vw', innerWidth + 'px');
+  document.documentElement.style.setProperty('--vh', innerHeight + 'px');
+}
+addEventListener('resize', setViewport);
+setViewport();
+applyOrientation();
 
 async function load() {
   try {

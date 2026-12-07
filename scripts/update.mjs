@@ -13,7 +13,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 
 const CHANNELS_FILE = 'channels.json';
 const DATA_FILE = 'data/videos.json';
-const KEEP_PER_CHANNEL = 300;
+const KEEP_PER_CHANNEL = 5; // 番組ごとに最新何本まで見られるか
 
 const HEADERS = {
   'User-Agent':
