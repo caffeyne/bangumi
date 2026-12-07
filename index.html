@@ -61,6 +61,11 @@
   .shield { position: absolute; inset: 0; z-index: 2; pointer-events: none; touch-action: manipulation;
     -webkit-user-select: none; user-select: none; }
   .shield.active { pointer-events: auto; }
+  /* 広告中は右下(スキップボタンの場所)だけ YouTube 側をタップできるよう穴をあける */
+  .shield.ad { clip-path: polygon(0 0, 100% 0, 100% 62%, 58% 62%, 58% 100%, 0 100%); }
+  .adhint { position: absolute; left: 10px; top: 10px; display: none; background: rgba(0,0,0,.7); color: #fff;
+    font-size: 13px; padding: 6px 10px; border-radius: 8px; }
+  .shield.ad .adhint { display: block; }
   .shield > * { pointer-events: none; }
   .shield.active .cover, .shield.active .ctrl { pointer-events: auto; }
   .hint { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; color: #fff; font-size: 13px;
@@ -215,7 +220,8 @@ function updateMarkBtn() {
 }
 
 // ---- 自作の操作画面(YouTube の操作ボタン・関連動画は使わない) ----
-const yt = { frame: null, state: -1, time: 0, at: 0, duration: 0, started: false, ready: false };
+const yt = { frame: null, state: -1, time: 0, at: 0, duration: 0, started: false, ready: false,
+  raw: -1, rawAt: 0, ad: false };
 let hideTimer = null, tapTimer = null, lastTap = 0, streakUntil = 0, listenTimer = null;
 
 function fmtTime(t) {
@@ -224,7 +230,7 @@ function fmtTime(t) {
   return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
 }
 function nowTime() { // 再生中は前回の報告からの経過時間を足して推定する
-  return yt.state === 1 ? yt.time + (Date.now() - yt.at) / 1000 : yt.time;
+  return yt.state === 1 && !yt.ad ? yt.time + (Date.now() - yt.at) / 1000 : yt.time;
 }
 function ytCmd(func, args = []) {
   if (yt.frame) yt.frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args, id: 1, channel: 'widget' }), '*');
@@ -232,16 +238,16 @@ function ytCmd(func, args = []) {
 
 function showFrame(id) {
   clearInterval(listenTimer);
-  Object.assign(yt, { state: -1, time: 0, at: Date.now(), duration: 0, started: false, ready: false });
+  Object.assign(yt, { state: -1, time: 0, at: Date.now(), duration: 0, started: false, ready: false, raw: -1, rawAt: Date.now(), ad: false });
   const params = new URLSearchParams({
-    playsinline: 1, autoplay: 1, rel: 0, controls: 0, fs: 0, iv_load_policy: 3, disablekb: 1,
+    playsinline: 1, autoplay: 1, rel: 0, fs: 0, iv_load_policy: 3,
     enablejsapi: 1, origin: location.origin,
   });
   const thumb = `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg`;
   $('frame').innerHTML = `<div class="stage">
-    <iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?${params}" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?${params}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
     <div class="shield" id="shield">
-      <div class="hint">動画をタップして再生</div>
+      <div class="adhint">広告中: 右下のスキップを押せます</div>
       <div class="ripple l" id="rippleL">« 15秒</div>
       <div class="ripple r" id="rippleR">15秒 »</div>
       <div class="cover" id="cover" style="background-image:url('${thumb}')"><span id="coverBtn">▶</span></div>
@@ -285,6 +291,7 @@ const YT_ERRORS = { 2: '動画の指定が正しくありません', 5: 'この�
 function setState(st) {
   if (typeof st !== 'number') return;
   yt.time = nowTime(); yt.at = Date.now();
+  if (st !== yt.state) yt.rawAt = Date.now();
   yt.state = st;
   if (st === 1 || st === 3) {
     if (!yt.started) { yt.started = true; applyOrientation(); }
@@ -307,7 +314,16 @@ function updateBar() {
   if (!seeking) $('seek').value = Math.floor(t);
   $('tNow').textContent = fmtTime(seeking ? $('seek').value : t);
 }
-setInterval(() => { if (current) updateBar(); }, 500);
+// 広告の見分け方: 再生中なのに本編の時間が3秒以上進まなければ広告とみなす
+setInterval(() => {
+  if (!current) return;
+  const ad = yt.started && yt.state === 1 && Date.now() - yt.rawAt > 3000;
+  if (ad !== yt.ad) {
+    yt.ad = ad;
+    const sh = $('shield'); if (sh) sh.classList.toggle('ad', ad);
+  }
+  updateBar();
+}, 500);
 
 window.addEventListener('message', (e) => {
   if (!yt.frame || e.source !== yt.frame.contentWindow) return;
@@ -322,7 +338,10 @@ window.addEventListener('message', (e) => {
   if ((d.event === 'infoDelivery' || d.event === 'initialDelivery') && d.info) {
     yt.ready = true;
     if (typeof d.info.duration === 'number' && d.info.duration > 0) yt.duration = d.info.duration;
-    if (typeof d.info.currentTime === 'number') { yt.time = d.info.currentTime; yt.at = Date.now(); }
+    if (typeof d.info.currentTime === 'number') {
+      yt.time = d.info.currentTime; yt.at = Date.now();
+      if (Math.abs(d.info.currentTime - yt.raw) > 0.05) { yt.raw = d.info.currentTime; yt.rawAt = Date.now(); }
+    }
     if (typeof d.info.playerState === 'number' && d.info.playerState !== yt.state) setState(d.info.playerState);
     updateBar();
   }
