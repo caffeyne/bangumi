@@ -14,10 +14,22 @@
    "key": "UCTD-ii856wzLKBg5b-DQQBQ",
    "name": "佐藤翔吾",
    "title": "佐藤翔吾 Shogo Sato"
+  },
+  {
+   "key": "UC2uYxK0Jkiwu9o8Gxz3BWpQ",
+   "name": "だいふく",
+   "title": "だいふくチャンネル"
   }
  ],
  "errors": [],
  "videos": [
+  {
+   "id": "YH0o3U8qQD4",
+   "title": "【ポケスリ】スキルウィークで新ポケ「ヒスイウインディ」をゲットしまくる魂の睡眠リサーチ配信【ポケモンスリープ】",
+   "published": "2026-12-07T12:28:21+00:00",
+   "channel": "UC2uYxK0Jkiwu9o8Gxz3BWpQ",
+   "short": false
+  },
   {
    "id": "SeRrN3YGjoY",
    "title": "【1回戦】昨日からずっと緊張vsラリーゼロの全日本選手権ベテラン４",
@@ -33,96 +45,19 @@
    "short": false
   },
   {
-   "id": "SZ-iHdrgRbA",
-   "title": "【暴力】信じられないくらい怒ってます…",
-   "published": "2026-12-06T13:00:38+00:00",
-   "channel": "UCgm5JFYUWqVTQKH15D8eqFg",
+   "id": "Rpcr18ZnvN0",
+   "title": "【ポケスリ】ヒスイウインディは強い？新スキル「おてつだいカバーS」をエナジー換算したら意外な結果に【ポケモンスリープ】",
+   "published": "2026-12-07T08:55:46+00:00",
+   "channel": "UC2uYxK0Jkiwu9o8Gxz3BWpQ",
    "short": false
   },
   {
-   "id": "k7Hyxf9H0TY",
-   "title": "最悪の事態になりました",
-   "published": "2026-12-06T12:21:53+00:00",
-   "channel": "UCTD-ii856wzLKBg5b-DQQBQ",
-   "short": false
-  },
-  {
-   "id": "Ha4q5AOfRlM",
-   "title": "進化したフォアハンドで覚醒なるか！？【けんしん中級大会1回戦】",
-   "published": "2026-12-06T10:00:12+00:00",
-   "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
-   "short": false
-  },
-  {
-   "id": "Yyk55EgdENM",
-   "title": "大阪上陸！1回戦は全日本ベテラン準優勝者と戦います",
-   "published": "2026-12-05T12:34:04+00:00",
-   "channel": "UCTD-ii856wzLKBg5b-DQQBQ",
-   "short": false
-  },
-  {
-   "id": "OOfF4X2_Muc",
-   "title": "昨日も応援ありがとうございました！今日はけんしんの中級大会優勝に向けて練習を手伝いました",
-   "published": "2026-12-05T10:00:03+00:00",
-   "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
-   "short": false
-  },
-  {
-   "id": "xEgLxulqkKQ",
-   "title": "【スピンを増やす新たな試み】明後日の大会に向けガット張り",
-   "published": "2026-12-04T12:40:28+00:00",
-   "channel": "UCTD-ii856wzLKBg5b-DQQBQ",
-   "short": false
-  },
-  {
-   "id": "qAHgwYcu8qo",
-   "title": "【決勝戦】また名勝負が生まれました",
-   "published": "2026-12-04T10:01:04+00:00",
-   "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
-   "short": false
-  },
-  {
-   "id": "Ddzi9xDN-ZA",
-   "title": "vsシコりで草トー優勝しまくるJOP大会準優勝者",
-   "published": "2026-12-03T12:00:08+00:00",
-   "channel": "UCTD-ii856wzLKBg5b-DQQBQ",
-   "short": false
-  },
-  {
-   "id": "8QeG9Gu-og0",
-   "title": "準決勝の結果報告です【VSプロ】",
-   "published": "2026-12-03T10:00:22+00:00",
-   "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
-   "short": false
-  },
-  {
-   "id": "MaUmEFwJtjU",
-   "title": "【大緊急】助けて下さい…",
-   "published": "2026-11-29T13:00:01+00:00",
-   "channel": "UCgm5JFYUWqVTQKH15D8eqFg",
-   "short": false
-  },
-  {
-   "id": "aEW7Q5wDIPg",
-   "title": "やっと答えが出ました…",
-   "published": "2026-11-22T13:00:09+00:00",
-   "channel": "UCgm5JFYUWqVTQKH15D8eqFg",
-   "short": false
-  },
-  {
-   "id": "8hGN7Ph2O60",
-   "title": "【勘弁して…】15年ぶりの新ネタ漫才を終えて…",
-   "published": "2026-11-15T13:00:33+00:00",
-   "channel": "UCgm5JFYUWqVTQKH15D8eqFg",
-   "short": false
-  },
-  {
-   "id": "Od9Yk9BP62s",
-   "title": "【YouTubeに子ども出演】カジサックチャンネル収益化停止？について",
-   "published": "2026-11-08T13:00:21+00:00",
-   "channel": "UCgm5JFYUWqVTQKH15D8eqFg",
+   "id": "tYbnNrHi-9Y",
+   "title": "【ポケスリ】スキルウィークのフィールド選びを語りつつ魂の睡眠リサーチ配信【ポケモンスリープ】",
+   "published": "2026-12-06T14:34:45+00:00",
+   "channel": "UC2uYxK0Jkiwu9o8Gxz3BWpQ",
    "short": false
   }
  ],
- "checkedAt": "2026-12-07T12:56:10.807Z"
+ "checkedAt": "2026-12-07T13:00:25.832Z"
 }
