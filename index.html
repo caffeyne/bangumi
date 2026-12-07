@@ -249,6 +249,7 @@ function ytCmd(func, args = []) {
 function showFrame(id) {
   clearInterval(listenTimer);
   Object.assign(yt, { state: -1, time: 0, at: Date.now(), duration: 0, started: false, ready: false });
+  holdUntil = 0; clearTimeout(hideTimer);
   const params = new URLSearchParams({
     // controls=0: YouTube 側の操作画面(赤いバー・字幕ボタン・「その他の動画」)を出さない(実機で ▶ が効くのを確認済み)
     // 自動再生(autoplay)を付けると iPhone で赤い ▶ が反応しなくなるので付けない
@@ -384,11 +385,27 @@ function pause() {
 function togglePlay() { if (yt.state === 1 || yt.state === 3) pause(); else play(); }
 
 let hideTimer = null;
-function showControls() {
+// YouTube に操作(再生・一時停止・移動)を送ると、YouTube 自身も真ん中に小さいボタンを数秒出す。
+// それが消えるまでこちらの操作画面を出したままにして隠しておく
+const YT_BUTTON_MS = 6000;
+let holdUntil = 0;
+function showControls(ms = 3000) {
   const sh = $('shield'); if (!sh) return;
   sh.classList.add('show'); syncUI();
+  const until = Date.now() + ms;
+  if (until < holdUntil) return; // もっと長く出しておく予定があればそちらを優先
   clearTimeout(hideTimer);
-  hideTimer = setTimeout(() => { const s = $('shield'); if (s && !seeking) { s.classList.remove('show'); syncUI(); } }, 3000);
+  hideTimer = setTimeout(hideControls, ms);
+}
+function hideControls() {
+  const s = $('shield');
+  if (!s || seeking) return;
+  if (Date.now() < holdUntil) { hideTimer = setTimeout(hideControls, holdUntil - Date.now()); return; }
+  s.classList.remove('show'); syncUI();
+}
+function afterCommand() { // YouTube に操作を送ったあとに呼ぶ
+  holdUntil = Date.now() + YT_BUTTON_MS;
+  showControls(YT_BUTTON_MS);
 }
 
 function seekBy(delta) {
@@ -398,6 +415,7 @@ function seekBy(delta) {
   yt.time = t; yt.at = Date.now();
   const r = $(delta < 0 ? 'rippleL' : 'rippleR');
   r.classList.add('on'); setTimeout(() => r.classList.remove('on'), 350);
+  afterCommand();
   updateBar();
 }
 
@@ -418,14 +436,14 @@ function bindShield() {
     lastTap = now;
     tapTimer = setTimeout(() => { // 1回だけのタップ: 一時停止ボタンと時間バーを出す/隠す
       const s = $('shield'); if (!s) return;
-      if (s.classList.contains('show')) { s.classList.remove('show'); syncUI(); } else showControls();
+      if (s.classList.contains('show') && Date.now() >= holdUntil) { s.classList.remove('show'); syncUI(); } else showControls();
     }, 300);
   });
-  $('bigPP').addEventListener('click', () => { togglePlay(); showControls(); });
+  $('bigPP').addEventListener('click', () => { togglePlay(); afterCommand(); });
   $('seek').addEventListener('input', () => { seeking = true; showControls(); updateBar(); });
   $('seek').addEventListener('change', () => {
     yt.time = Number($('seek').value); yt.at = Date.now();
-    ytCmd('seekTo', [yt.time, true]); seeking = false; showControls(); updateBar();
+    ytCmd('seekTo', [yt.time, true]); seeking = false; afterCommand(); updateBar();
   });
   $('cover').addEventListener('click', () => { ytCmd('seekTo', [0, true]); ytCmd('playVideo'); });
 }
