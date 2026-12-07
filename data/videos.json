@@ -9,12 +9,22 @@
    "key": "UCoTAejmzkc4Xmkmfum1EwEg",
    "name": "吉田伊織",
    "title": "吉田伊織 | iori legend "
+  },
+  {
+   "key": "UCTD-ii856wzLKBg5b-DQQBQ",
+   "name": "佐藤翔吾",
+   "title": "佐藤翔吾 Shogo Sato"
   }
  ],
- "errors": [
-  "佐藤翔吾: 404 https://www.youtube.com/@shogotennischannel"
- ],
+ "errors": [],
  "videos": [
+  {
+   "id": "SeRrN3YGjoY",
+   "title": "【1回戦】昨日からずっと緊張vsラリーゼロの全日本選手権ベテラン４",
+   "published": "2026-12-07T12:20:39+00:00",
+   "channel": "UCTD-ii856wzLKBg5b-DQQBQ",
+   "short": false
+  },
   {
    "id": "hnT0Qbzc8Rg",
    "title": "かなり良いテニスになってきました。引き続き集中して頑張ります。",
@@ -30,10 +40,24 @@
    "short": false
   },
   {
+   "id": "k7Hyxf9H0TY",
+   "title": "最悪の事態になりました",
+   "published": "2026-12-06T12:21:53+00:00",
+   "channel": "UCTD-ii856wzLKBg5b-DQQBQ",
+   "short": false
+  },
+  {
    "id": "Ha4q5AOfRlM",
    "title": "進化したフォアハンドで覚醒なるか！？【けんしん中級大会1回戦】",
    "published": "2026-12-06T10:00:12+00:00",
    "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
+   "short": false
+  },
+  {
+   "id": "Yyk55EgdENM",
+   "title": "大阪上陸！1回戦は全日本ベテラン準優勝者と戦います",
+   "published": "2026-12-05T12:34:04+00:00",
+   "channel": "UCTD-ii856wzLKBg5b-DQQBQ",
    "short": false
   },
   {
@@ -44,10 +68,24 @@
    "short": false
   },
   {
+   "id": "xEgLxulqkKQ",
+   "title": "【スピンを増やす新たな試み】明後日の大会に向けガット張り",
+   "published": "2026-12-04T12:40:28+00:00",
+   "channel": "UCTD-ii856wzLKBg5b-DQQBQ",
+   "short": false
+  },
+  {
    "id": "qAHgwYcu8qo",
    "title": "【決勝戦】また名勝負が生まれました",
    "published": "2026-12-04T10:01:04+00:00",
    "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
+   "short": false
+  },
+  {
+   "id": "Ddzi9xDN-ZA",
+   "title": "vsシコりで草トー優勝しまくるJOP大会準優勝者",
+   "published": "2026-12-03T12:00:08+00:00",
+   "channel": "UCTD-ii856wzLKBg5b-DQQBQ",
    "short": false
   },
   {
@@ -58,10 +96,24 @@
    "short": false
   },
   {
+   "id": "B8XtvwQ7Hi0",
+   "title": "【グリップ確定】フォアのグリップ厚くする？薄くする？",
+   "published": "2026-12-02T11:00:15+00:00",
+   "channel": "UCTD-ii856wzLKBg5b-DQQBQ",
+   "short": false
+  },
+  {
    "id": "3odl5uwvqLo",
    "title": "試合3回戦",
    "published": "2026-12-02T10:00:30+00:00",
    "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
+   "short": false
+  },
+  {
+   "id": "So4n_1MuyCc",
+   "title": "【決勝】海外選手を倒すため、薄いと言われ続けたグリップを厚くして挑む決勝vsロブ、ボレー頭を使うベテランテニス",
+   "published": "2026-12-01T11:00:02+00:00",
+   "channel": "UCTD-ii856wzLKBg5b-DQQBQ",
    "short": false
   },
   {
@@ -72,10 +124,24 @@
    "short": false
   },
   {
+   "id": "Ktn_WYUTY1s",
+   "title": "【世界ベテランランク大会１回戦】薄いグリップを厚くして大会に出場してみた",
+   "published": "2026-11-30T11:09:25+00:00",
+   "channel": "UCTD-ii856wzLKBg5b-DQQBQ",
+   "short": false
+  },
+  {
    "id": "3TUF5yK_cvw",
    "title": "明日から始まる試合に向けて",
    "published": "2026-11-30T10:00:21+00:00",
    "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
+   "short": false
+  },
+  {
+   "id": "ieewNds8N8o",
+   "title": "世界選手権を終えて　佐藤翔吾 がライブ配信中！",
+   "published": "2026-11-30T02:46:23+00:00",
+   "channel": "UCTD-ii856wzLKBg5b-DQQBQ",
    "short": false
   },
   {
@@ -90,6 +156,13 @@
    "title": "【大緊急】助けて下さい…",
    "published": "2026-11-29T13:00:01+00:00",
    "channel": "UCgm5JFYUWqVTQKH15D8eqFg",
+   "short": false
+  },
+  {
+   "id": "VDuV3AH-RQo",
+   "title": "【世界一になるには】初めてガチ選手外国人と戦ってわかった戦い方",
+   "published": "2026-11-29T10:49:46+00:00",
+   "channel": "UCTD-ii856wzLKBg5b-DQQBQ",
    "short": false
   },
   {
@@ -212,5 +285,5 @@
    "short": false
   }
  ],
- "checkedAt": "2026-12-07T12:52:28.382Z"
+ "checkedAt": "2026-12-07T12:53:17.133Z"
 }
