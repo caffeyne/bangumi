@@ -72,12 +72,20 @@
     justify-content: center; opacity: 0; visibility: hidden; transition: opacity .2s; }
   /* 下の帯: 自作の時間バー。YouTube 側のバーが出ても隠れるよう濃い影を敷く */
   .ctrl { left: 0; right: 0; bottom: 0; height: 30%; display: flex; align-items: flex-end; gap: 10px;
-    padding: 0 14px 10px; background: linear-gradient(transparent, rgba(0,0,0,.85) 45%, #000);
+    padding: 0 16px 10px; background: linear-gradient(transparent, rgba(0,0,0,.9) 40%, #000 55%);
     color: #fff; font-size: 13px; font-variant-numeric: tabular-nums; opacity: 0; visibility: hidden; transition: opacity .2s; }
-  .shield.show .bigpp, .shield.paused .bigpp, .shield.show .ctrl, .shield.paused .ctrl { opacity: 1; visibility: visible; }
+  /* 上の帯: 一時停止中に YouTube のタイトル等が透けないよう隠す */
+  .topfade { left: 0; right: 0; top: 0; height: 24%; background: linear-gradient(#000 45%, transparent);
+    opacity: 0; visibility: hidden; transition: opacity .2s; }
+  .shield.show .bigpp, .shield.paused .bigpp, .shield.show .ctrl, .shield.paused .ctrl,
+  .shield.show .topfade, .shield.paused .topfade { opacity: 1; visibility: visible; }
   .ctrl > * { margin-bottom: 4px; }
   .ctrl button { background: none; border: 0; color: #fff; font-size: 18px; width: 30px; padding: 0; }
-  .ctrl input { flex: 1; accent-color: #f00; height: 28px; margin-bottom: 0; }
+  .ctrl input { flex: 1; height: 28px; margin: 0; -webkit-appearance: none; appearance: none; background: transparent; }
+  .ctrl input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px;
+    background: linear-gradient(to right, #f00 var(--p, 0%), rgba(255,255,255,.35) var(--p, 0%)); }
+  .ctrl input::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px;
+    border-radius: 50%; background: #f00; border: 0; }
   .ripple { top: 0; bottom: 0; width: 40%; display: flex; align-items: center; justify-content: center;
     color: #fff; font-size: 16px; font-weight: 600; text-shadow: 0 1px 3px #000; background: rgba(255,255,255,.15);
     opacity: 0; transition: opacity .3s; }
@@ -246,11 +254,11 @@ function showFrame(id) {
   $('frame').innerHTML = `<div class="stage">
     <iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?${params}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
     <div class="shield" id="shield">
+      <div class="topfade"></div>
       <div class="ripple l" id="rippleL">« 15秒</div>
       <div class="ripple r" id="rippleR">15秒 »</div>
       <button class="bigpp" id="bigPP" aria-label="再生/一時停止">❚❚</button>
       <div class="ctrl" id="ctrl">
-        <button id="ppBtn" aria-label="再生/一時停止">❚❚</button>
         <span id="tNow">0:00</span>
         <input type="range" id="seek" min="0" max="0" step="1" value="0">
         <span id="tDur">0:00</span>
@@ -321,7 +329,7 @@ function setState(st) {
   if (st === 1) { captionsOff(); for (const ms of [500, 1500, 3000, 6000]) setTimeout(captionsOff, ms); }
   syncUI();
   const icon = st === 1 || st === 3 ? '❚❚' : '▶';
-  $('ppBtn').textContent = icon; $('bigPP').textContent = icon;
+  $('bigPP').textContent = icon;
   updateBar();
 }
 
@@ -336,6 +344,8 @@ function updateBar() {
   const t = nowTime();
   if (yt.duration) { $('seek').max = Math.floor(yt.duration); $('tDur').textContent = fmtTime(yt.duration); }
   if (!seeking) $('seek').value = Math.floor(t);
+  const max = Number($('seek').max) || 0;
+  $('seek').style.setProperty('--p', max ? (Number($('seek').value) / max * 100) + '%' : '0%');
   $('tNow').textContent = fmtTime(seeking ? $('seek').value : t);
 }
 setInterval(() => { if (current) updateBar(); }, 500);
@@ -406,7 +416,6 @@ function bindShield() {
     }, 300);
   });
   $('bigPP').addEventListener('click', () => { togglePlay(); showControls(); });
-  $('ppBtn').addEventListener('click', () => { togglePlay(); showControls(); });
   $('seek').addEventListener('input', () => { seeking = true; showControls(); updateBar(); });
   $('seek').addEventListener('change', () => {
     yt.time = Number($('seek').value); yt.at = Date.now();
