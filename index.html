@@ -66,7 +66,7 @@
   .shield > * { position: absolute; pointer-events: none; }
   .shield.active .bigpp, .shield.active .ctrl, .shield.ended .cover { pointer-events: auto; }
   /* 再生中は右下の小さい範囲(広告のスキップボタンの場所)だけ YouTube を直接押せる */
-  .shield.active.playing:not(.show) { clip-path: polygon(0 0, 100% 0, 100% 60%, 70% 60%, 70% 86%, 100% 86%, 100% 100%, 0 100%); }
+  .shield.active.playing:not(.show) { clip-path: polygon(0 0, 100% 0, 100% 62%, 72% 62%, 72% 100%, 0 100%); }
   .bigpp { left: 50%; top: 45%; transform: translate(-50%, -50%); width: 72px; height: 72px; border-radius: 50%;
     border: 0; background: rgba(0,0,0,.6); color: #fff; font-size: 26px; display: flex; align-items: center;
     justify-content: center; opacity: 0; visibility: hidden; transition: opacity .2s; }
@@ -101,21 +101,20 @@
   body.playing > header, body.playing > main { visibility: hidden; }
 
   /* 横画面レイアウト: 左に操作ボタン、真ん中に動画 */
+  /* 横画面は全画面: 動画を画面いっぱいに出し、ボタンはタップしたときだけ左上に重ねて出す */
   #player.land { flex-direction: row; align-items: center; padding: 0; }
-  #player.land .bar { flex-direction: column; align-self: stretch; justify-content: center; gap: 12px; padding: 12px 8px; width: 96px; flex: none; }
+  #player.land .bar { position: absolute; top: 0; left: 0; z-index: 5; padding: 10px 12px; gap: 8px;
+    opacity: 0; visibility: hidden; transition: opacity .2s; }
+  #player.land.ui .bar { opacity: 1; visibility: visible; }
   #player.land .bar .spacer { display: none; }
-  #player.land .bar button { padding: 10px 6px; font-size: 13px; width: 100%; }
+  #player.land .bar button { background: rgba(0,0,0,.6); border-color: rgba(255,255,255,.25); }
   #player.land .frame { flex: 1; height: 100%; display: flex; align-items: center; justify-content: center; min-width: 0; }
   #player.land .stage { width: auto; height: 100%; max-width: 100%; }
   #player.land .ptitle, #player.land .psub, #player.land .pstatus { display: none; }
   /* 縦持ちのときは画面ごと 90° 回して、iPhone を左に倒すと横画面で見られるようにする */
   @media (orientation: portrait) {
     #player.land { inset: auto; top: 0; left: var(--vw, 100vw); width: var(--vh, 100vh); height: var(--vw, 100vw);
-      transform-origin: 0 0; transform: rotate(90deg);
-      padding-left: env(safe-area-inset-top); padding-right: env(safe-area-inset-bottom); }
-  }
-  @media (orientation: landscape) {
-    #player.land { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+      transform-origin: 0 0; transform: rotate(90deg); }
   }
 </style>
 </head>
@@ -268,6 +267,19 @@ function showFrame(id) {
   bindShield();
 }
 
+// 横画面のとき、上のボタン(戻る等)は操作バーと一緒に出し入れする
+function syncUI() {
+  const sh = $('shield');
+  const on = !sh || !yt.started || ['show', 'paused', 'ended'].some((c) => sh.classList.contains(c));
+  $('player').classList.toggle('ui', on);
+}
+
+// 字幕は出さない(再生が始まるたび・広告から本編に変わったときに消す)
+function captionsOff() {
+  ytCmd('unloadModule', ['captions']);
+  ytCmd('unloadModule', ['cc']);
+}
+
 function setStatus(text, err) {
   $('pstatus').textContent = text;
   $('pstatus').classList.toggle('err', !!err);
@@ -299,6 +311,8 @@ function setState(st) {
   sh.classList.toggle('playing', st === 1 || st === 3);
   sh.classList.toggle('paused', yt.started && st === 2);
   sh.classList.toggle('ended', yt.started && st === 0);
+  if (st === 1) { captionsOff(); setTimeout(captionsOff, 1500); }
+  syncUI();
   const icon = st === 1 || st === 3 ? '❚❚' : '▶';
   $('ppBtn').textContent = icon; $('bigPP').textContent = icon;
   updateBar();
@@ -349,9 +363,9 @@ function togglePlay() { if (yt.state === 1 || yt.state === 3) pause(); else play
 let hideTimer = null;
 function showControls() {
   const sh = $('shield'); if (!sh) return;
-  sh.classList.add('show');
+  sh.classList.add('show'); syncUI();
   clearTimeout(hideTimer);
-  hideTimer = setTimeout(() => { const s = $('shield'); if (s && !seeking) s.classList.remove('show'); }, 3000);
+  hideTimer = setTimeout(() => { const s = $('shield'); if (s && !seeking) { s.classList.remove('show'); syncUI(); } }, 3000);
 }
 
 function seekBy(delta) {
@@ -381,7 +395,7 @@ function bindShield() {
     lastTap = now;
     tapTimer = setTimeout(() => { // 1回だけのタップ: 一時停止ボタンと時間バーを出す/隠す
       const s = $('shield'); if (!s) return;
-      if (s.classList.contains('show')) s.classList.remove('show'); else showControls();
+      if (s.classList.contains('show')) { s.classList.remove('show'); syncUI(); } else showControls();
     }, 300);
   });
   $('bigPP').addEventListener('click', () => { togglePlay(); showControls(); });
@@ -435,6 +449,7 @@ $('hideWatched').addEventListener('change', (e) => {
   localStorage.setItem(HIDE_KEY, e.target.checked ? '1' : '0'); renderList();
 });
 $('close').addEventListener('click', () => closePlayer(false));
+$('player').querySelector('.bar').addEventListener('click', () => { if (yt.started) showControls(); });
 $('markBtn').addEventListener('click', () => {
   if (watched.has(current.id)) watched.delete(current.id); else watched.add(current.id);
   saveWatched(); updateMarkBtn();
