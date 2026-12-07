@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>再生テスト</title>
+<style>
+  body { margin: 0; padding: 16px; background: #111214; color: #ececee; font-family: -apple-system, "Hiragino Sans", sans-serif; }
+  h1 { font-size: 20px; }
+  p { color: #9a9ba3; font-size: 14px; line-height: 1.6; }
+  .case { margin: 24px 0; }
+  .case h2 { font-size: 18px; margin: 0 0 8px; }
+  .stage { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; }
+  .stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .res { margin-top: 8px; padding: 8px 12px; border-radius: 8px; background: #1b1c1f; font-size: 15px; }
+  .res.ok { background: #1f3a24; color: #c9f5d1; }
+</style>
+</head>
+<body>
+<h1>再生テスト</h1>
+<p>A と B のそれぞれで、<b>真ん中の赤い ▶</b> を押してください。再生が始まると下の欄が「◯ 再生できた」に変わります。どちらが◯になったか教えてください(押したら一時停止して次へ進んでOKです)。</p>
+
+<div class="case">
+  <h2>A</h2>
+  <div class="stage"><iframe data-params="controls=0"></iframe></div>
+  <div class="res" id="res-A">まだ</div>
+</div>
+<div class="case">
+  <h2>B</h2>
+  <div class="stage"><iframe data-params="controls=0&amp;cc_load_policy=0&amp;iv_load_policy=3"></iframe></div>
+  <div class="res" id="res-B">まだ</div>
+</div>
+
+<script>
+// キングコング「やっと答えが出ました…」
+const VIDEO = 'aEW7Q5wDIPg';
+const frames = [...document.querySelectorAll('iframe')];
+frames.forEach((f, i) => {
+  const name = 'AB'[i];
+  const base = new URLSearchParams({ playsinline: 1, rel: 0, enablejsapi: 1, origin: location.origin });
+  f.src = `https://www.youtube-nocookie.com/embed/${VIDEO}?${base}&${f.dataset.params}`;
+  f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+  f.referrerPolicy = 'strict-origin-when-cross-origin';
+  f.addEventListener('load', () => {
+    let n = 0;
+    const t = setInterval(() => {
+      if (++n > 10) return clearInterval(t);
+      f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: i + 1, channel: 'widget' }), '*');
+      f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'addEventListener', args: ['onStateChange'], id: i + 1, channel: 'widget' }), '*');
+    }, 1000);
+  });
+  addEventListener('message', (e) => {
+    if (e.source !== f.contentWindow) return;
+    let d; try { d = JSON.parse(e.data); } catch { return; }
+    const st = d.event === 'onStateChange' ? d.info : d.info && d.info.playerState;
+    if (st === 1 || st === 3) {
+      const r = document.getElementById('res-' + name);
+      r.textContent = '◯ 再生できた'; r.classList.add('ok');
+    }
+  });
+});
+</script>
+</body>
+</html>
