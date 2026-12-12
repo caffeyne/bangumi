@@ -24,17 +24,17 @@
  "errors": [],
  "videos": [
   {
+   "id": "_mNKJ5a1zEQ",
+   "title": "【決勝戦】VS土居諒太選手",
+   "published": "2026-12-12T10:00:09+00:00",
+   "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
+   "short": false
+  },
+  {
    "id": "l8HuIIqxl2E",
    "title": "【超ロングラリー戦】vs世界をまわるストローク激うま女子選手",
    "published": "2026-12-11T11:00:00+00:00",
    "channel": "UCTD-ii856wzLKBg5b-DQQBQ",
-   "short": false
-  },
-  {
-   "id": "J2yf7KahnZ4",
-   "title": "【今年1番のプレー！？】ゾーンに入った準決勝",
-   "published": "2026-12-11T10:00:16+00:00",
-   "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
    "short": false
   },
   {
@@ -80,5 +80,5 @@
    "short": false
   }
  ],
- "checkedAt": "2026-12-11T18:17:58.619Z"
+ "checkedAt": "2026-12-12T10:35:07.593Z"
 }
