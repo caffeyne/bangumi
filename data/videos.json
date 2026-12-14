@@ -24,6 +24,13 @@
  "errors": [],
  "videos": [
   {
+   "id": "9KEZEHvaB5E",
+   "title": "【けんしん試合1回戦】遂に中級大会初勝利なるか！？",
+   "published": "2026-12-14T10:00:27+00:00",
+   "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
+   "short": false
+  },
+  {
    "id": "e1dKnfMWXGk",
    "title": "【大泥酔】NONSTYLE石田が来て、シャレにならない状態になってしまいました",
    "published": "2026-12-13T13:00:06+00:00",
@@ -35,13 +42,6 @@
    "title": "【スイングのせいじゃない】打ち負けない、フレームショットを減らす練習方法",
    "published": "2026-12-13T11:00:04+00:00",
    "channel": "UCTD-ii856wzLKBg5b-DQQBQ",
-   "short": false
-  },
-  {
-   "id": "dbtyTfAuWHI",
-   "title": "決勝戦を終えた次の日",
-   "published": "2026-12-13T10:00:04+00:00",
-   "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
    "short": false
   },
   {
@@ -80,5 +80,5 @@
    "short": false
   }
  ],
- "checkedAt": "2026-12-13T21:47:28.468Z"
+ "checkedAt": "2026-12-14T10:01:39.985Z"
 }
