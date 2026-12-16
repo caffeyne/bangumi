@@ -21,17 +21,19 @@
    "title": "だいふくチャンネル"
   }
  ],
- "errors": [
-  "毎週キングコング: 503 https://www.youtube.com/feeds/videos.xml?channel_id=UCgm5JFYUWqVTQKH15D8eqFg",
-  "吉田伊織: 503 https://www.youtube.com/feeds/videos.xml?channel_id=UCoTAejmzkc4Xmkmfum1EwEg",
-  "佐藤翔吾: 503 https://www.youtube.com/feeds/videos.xml?channel_id=UCTD-ii856wzLKBg5b-DQQBQ",
-  "だいふく: 503 https://www.youtube.com/feeds/videos.xml?channel_id=UC2uYxK0Jkiwu9o8Gxz3BWpQ"
- ],
+ "errors": [],
  "videos": [
   {
-   "id": "9KEZEHvaB5E",
-   "title": "【けんしん試合1回戦】遂に中級大会初勝利なるか！？",
-   "published": "2026-12-14T10:00:27+00:00",
+   "id": "3aP7JEI5nWo",
+   "title": "【テニス】ハイレベル草トー裏決勝vsパワーこそ正義！プロクラスのフォアを打つバコラー！",
+   "published": "2026-12-15T11:00:36+00:00",
+   "channel": "UCTD-ii856wzLKBg5b-DQQBQ",
+   "short": false
+  },
+  {
+   "id": "5qObdHb2clU",
+   "title": "【前回の悔しさをバネに】日に日に進化してるテニスで挑む試合1回戦",
+   "published": "2026-12-15T11:00:30+00:00",
    "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
    "short": false
   },
@@ -40,13 +42,6 @@
    "title": "【大泥酔】NONSTYLE石田が来て、シャレにならない状態になってしまいました",
    "published": "2026-12-13T13:00:06+00:00",
    "channel": "UCgm5JFYUWqVTQKH15D8eqFg",
-   "short": false
-  },
-  {
-   "id": "-wv4DMSI5zc",
-   "title": "【スイングのせいじゃない】打ち負けない、フレームショットを減らす練習方法",
-   "published": "2026-12-13T11:00:04+00:00",
-   "channel": "UCTD-ii856wzLKBg5b-DQQBQ",
    "short": false
   },
   {
@@ -85,5 +80,5 @@
    "short": false
   }
  ],
- "checkedAt": "2026-12-15T07:43:49.413Z"
+ "checkedAt": "2026-12-16T03:46:47.787Z"
 }
