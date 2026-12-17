@@ -21,22 +21,26 @@
    "title": "だいふくチャンネル"
   }
  ],
- "errors": [
-  "吉田伊織: 503 https://www.youtube.com/feeds/videos.xml?channel_id=UCoTAejmzkc4Xmkmfum1EwEg",
-  "だいふく: 503 https://www.youtube.com/feeds/videos.xml?channel_id=UC2uYxK0Jkiwu9o8Gxz3BWpQ"
- ],
+ "errors": [],
  "videos": [
   {
-   "id": "8J8ruzFwvXg",
-   "title": "【1回戦】ラリー封じ！vsスライス上手すぎるサーブ&ボレーヤー！",
-   "published": "2026-12-16T11:00:33+00:00",
+   "id": "iGB2CB-5thM",
+   "title": "【準決勝】￼vsバコラーなのにタッチ系",
+   "published": "2026-12-17T11:00:55+00:00",
    "channel": "UCTD-ii856wzLKBg5b-DQQBQ",
    "short": false
   },
   {
-   "id": "A2VHYnx9wd0",
-   "title": "試合2回戦",
-   "published": "2026-12-16T11:00:23+00:00",
+   "id": "RAEMiCEMHc4",
+   "title": "【ポケスリ】ニューイヤー2027フィールド選び&やるべきこと完全ガイド！ピックアップ厳選Tier表やウッウロボで残すべきアメも【ポケモンスリープ】",
+   "published": "2026-12-17T10:42:53+00:00",
+   "channel": "UC2uYxK0Jkiwu9o8Gxz3BWpQ",
+   "short": false
+  },
+  {
+   "id": "LWc1dcqZGMU",
+   "title": "【試合3回戦】以前決勝で負けた相手にリベンジ勝利なるか！？",
+   "published": "2026-12-17T10:00:29+00:00",
    "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
    "short": false
   },
@@ -45,13 +49,6 @@
    "title": "【大泥酔】NONSTYLE石田が来て、シャレにならない状態になってしまいました",
    "published": "2026-12-13T13:00:06+00:00",
    "channel": "UCgm5JFYUWqVTQKH15D8eqFg",
-   "short": false
-  },
-  {
-   "id": "RgBK6_snvkA",
-   "title": "【ポケスリ】ホリデー2026のフィールド選び&やるべきこと完全ガイド！アメブーストのおすすめやピックアップ厳選Tier表も【ポケモンスリープ】",
-   "published": "2026-12-13T08:00:21+00:00",
-   "channel": "UC2uYxK0Jkiwu9o8Gxz3BWpQ",
    "short": false
   },
   {
@@ -83,5 +80,5 @@
    "short": false
   }
  ],
- "checkedAt": "2026-12-17T05:58:58.776Z"
+ "checkedAt": "2026-12-17T13:16:16.567Z"
 }
