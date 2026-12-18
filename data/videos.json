@@ -24,10 +24,17 @@
  "errors": [],
  "videos": [
   {
-   "id": "iGB2CB-5thM",
-   "title": "【準決勝】vsフォア&ドロップを駆使するバコラーなのにタッチ系",
-   "published": "2026-12-17T11:00:55+00:00",
+   "id": "62hZxJhbRKU",
+   "title": "【試合時間4時間30分の決勝】vsベテラン界最強のシコラー35歳以上世界４位ダブルス世界選手権準優勝者",
+   "published": "2026-12-18T11:00:38+00:00",
    "channel": "UCTD-ii856wzLKBg5b-DQQBQ",
+   "short": false
+  },
+  {
+   "id": "cMxziyr7cNo",
+   "title": "試合準決勝",
+   "published": "2026-12-18T10:00:26+00:00",
+   "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
    "short": false
   },
   {
@@ -35,13 +42,6 @@
    "title": "【ポケスリ】ニューイヤー2027フィールド選び&やるべきこと完全ガイド！ピックアップ厳選Tier表やウッウロボで残すべきアメも【ポケモンスリープ】",
    "published": "2026-12-17T10:42:53+00:00",
    "channel": "UC2uYxK0Jkiwu9o8Gxz3BWpQ",
-   "short": false
-  },
-  {
-   "id": "LWc1dcqZGMU",
-   "title": "【試合3回戦】以前決勝で負けた相手にリベンジ勝利なるか！？",
-   "published": "2026-12-17T10:00:29+00:00",
-   "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
    "short": false
   },
   {
@@ -80,5 +80,5 @@
    "short": false
   }
  ],
- "checkedAt": "2026-12-17T19:04:13.241Z"
+ "checkedAt": "2026-12-18T12:53:59.989Z"
 }
