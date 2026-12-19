@@ -21,23 +21,19 @@
    "title": "だいふくチャンネル"
   }
  ],
- "errors": [
-  "毎週キングコング: 503 https://www.youtube.com/feeds/videos.xml?channel_id=UCgm5JFYUWqVTQKH15D8eqFg",
-  "吉田伊織: 503 https://www.youtube.com/feeds/videos.xml?channel_id=UCoTAejmzkc4Xmkmfum1EwEg",
-  "佐藤翔吾: 503 https://www.youtube.com/feeds/videos.xml?channel_id=UCTD-ii856wzLKBg5b-DQQBQ"
- ],
+ "errors": [],
  "videos": [
   {
-   "id": "62hZxJhbRKU",
-   "title": "【試合時間4時間30分の決勝】vsベテラン界最強のシコラー35歳以上世界４位ダブルス世界選手権準優勝者",
-   "published": "2026-12-18T11:00:38+00:00",
+   "id": "QIio2wcWKbk",
+   "title": "【本当にベテランで無敵？】ランキング０位から〇〇位になりました",
+   "published": "2026-12-19T11:52:16+00:00",
    "channel": "UCTD-ii856wzLKBg5b-DQQBQ",
    "short": false
   },
   {
-   "id": "cMxziyr7cNo",
-   "title": "試合準決勝",
-   "published": "2026-12-18T10:00:26+00:00",
+   "id": "B44YlpKMq10",
+   "title": "【決勝戦】今年全日本選手権に出場しているプロに勝利なるか！？",
+   "published": "2026-12-19T10:00:17+00:00",
    "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
    "short": false
   },
@@ -84,5 +80,5 @@
    "short": false
   }
  ],
- "checkedAt": "2026-12-19T05:21:01.431Z"
+ "checkedAt": "2026-12-19T12:20:35.613Z"
 }
