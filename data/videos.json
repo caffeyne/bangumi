@@ -24,6 +24,20 @@
  "errors": [],
  "videos": [
   {
+   "id": "ZT9xQ9JPDLg",
+   "title": "【ポケスリ】ホリデー2026のフィールド選びを語りつつ魂の睡眠リサーチ配信【ポケモンスリープ】",
+   "published": "2026-12-20T15:09:45+00:00",
+   "channel": "UC2uYxK0Jkiwu9o8Gxz3BWpQ",
+   "short": false
+  },
+  {
+   "id": "R-pEyG550Ho",
+   "title": "【やってしまった…】泥棒……してもた……",
+   "published": "2026-12-20T13:00:22+00:00",
+   "channel": "UCgm5JFYUWqVTQKH15D8eqFg",
+   "short": false
+  },
+  {
    "id": "dD-X7VY9Nls",
    "title": "【どこに錘を貼る？】ラケット改造とグリップのこだわり",
    "published": "2026-12-20T10:09:23+00:00",
@@ -35,13 +49,6 @@
    "title": "進化したフォアハンドで千頭昇平プロに挑んでみた",
    "published": "2026-12-20T10:00:29+00:00",
    "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
-   "short": false
-  },
-  {
-   "id": "RAEMiCEMHc4",
-   "title": "【ポケスリ】ニューイヤー2027フィールド選び&やるべきこと完全ガイド！ピックアップ厳選Tier表やウッウロボで残すべきアメも【ポケモンスリープ】",
-   "published": "2026-12-17T10:42:53+00:00",
-   "channel": "UC2uYxK0Jkiwu9o8Gxz3BWpQ",
    "short": false
   },
   {
@@ -71,14 +78,7 @@
    "published": "2026-11-22T13:00:09+00:00",
    "channel": "UCgm5JFYUWqVTQKH15D8eqFg",
    "short": false
-  },
-  {
-   "id": "8hGN7Ph2O60",
-   "title": "【勘弁して…】15年ぶりの新ネタ漫才を終えて…",
-   "published": "2026-11-15T13:00:33+00:00",
-   "channel": "UCgm5JFYUWqVTQKH15D8eqFg",
-   "short": false
   }
  ],
- "checkedAt": "2026-12-20T12:27:37.326Z"
+ "checkedAt": "2026-12-20T18:30:07.881Z"
 }
