@@ -21,7 +21,9 @@
    "title": "だいふくチャンネル"
   }
  ],
- "errors": [],
+ "errors": [
+  "吉田伊織: 503 https://www.youtube.com/feeds/videos.xml?channel_id=UCoTAejmzkc4Xmkmfum1EwEg"
+ ],
  "videos": [
   {
    "id": "QIio2wcWKbk",
@@ -80,5 +82,5 @@
    "short": false
   }
  ],
- "checkedAt": "2026-12-19T12:20:35.613Z"
+ "checkedAt": "2026-12-20T05:10:45.254Z"
 }
