@@ -24,10 +24,17 @@
  "errors": [],
  "videos": [
   {
-   "id": "ZT9xQ9JPDLg",
-   "title": "【ポケスリ】ホリデー2026のフィールド選びを語りつつ魂の睡眠リサーチ配信【ポケモンスリープ】",
-   "published": "2026-12-20T15:09:45+00:00",
+   "id": "J1uqc35RRrA",
+   "title": "【ポケスリ】ホリデー新ポケモン「モスノウ/ユキハミ」の神個体を狙う魂の睡眠リサーチ配信【ポケモンスリープ】",
+   "published": "2026-12-21T15:16:04+00:00",
    "channel": "UC2uYxK0Jkiwu9o8Gxz3BWpQ",
+   "short": false
+  },
+  {
+   "id": "wBkikjMxBa0",
+   "title": "いつも応援してくださっている皆様へ",
+   "published": "2026-12-21T10:00:05+00:00",
+   "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
    "short": false
   },
   {
@@ -42,13 +49,6 @@
    "title": "【どこに錘を貼る？】ラケット改造とグリップのこだわり",
    "published": "2026-12-20T10:09:23+00:00",
    "channel": "UCTD-ii856wzLKBg5b-DQQBQ",
-   "short": false
-  },
-  {
-   "id": "xLN0mErTjHI",
-   "title": "進化したフォアハンドで千頭昇平プロに挑んでみた",
-   "published": "2026-12-20T10:00:29+00:00",
-   "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
    "short": false
   },
   {
@@ -80,5 +80,5 @@
    "short": false
   }
  ],
- "checkedAt": "2026-12-20T18:30:07.881Z"
+ "checkedAt": "2026-12-21T15:35:01.997Z"
 }
