@@ -21,7 +21,12 @@
    "title": "だいふくチャンネル"
   }
  ],
- "errors": [],
+ "errors": [
+  "毎週キングコング: 503 https://www.youtube.com/feeds/videos.xml?channel_id=UCgm5JFYUWqVTQKH15D8eqFg",
+  "吉田伊織: 503 https://www.youtube.com/feeds/videos.xml?channel_id=UCoTAejmzkc4Xmkmfum1EwEg",
+  "佐藤翔吾: 503 https://www.youtube.com/feeds/videos.xml?channel_id=UCTD-ii856wzLKBg5b-DQQBQ",
+  "だいふく: 503 https://www.youtube.com/feeds/videos.xml?channel_id=UC2uYxK0Jkiwu9o8Gxz3BWpQ"
+ ],
  "videos": [
   {
    "id": "J1uqc35RRrA",
@@ -80,5 +85,5 @@
    "short": false
   }
  ],
- "checkedAt": "2026-12-21T15:35:01.997Z"
+ "checkedAt": "2026-12-22T06:48:14.173Z"
 }
