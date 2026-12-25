@@ -21,31 +21,26 @@
    "title": "だいふくチャンネル"
   }
  ],
- "errors": [
-  "毎週キングコング: 503 https://www.youtube.com/feeds/videos.xml?channel_id=UCgm5JFYUWqVTQKH15D8eqFg",
-  "吉田伊織: 503 https://www.youtube.com/feeds/videos.xml?channel_id=UCoTAejmzkc4Xmkmfum1EwEg",
-  "佐藤翔吾: 503 https://www.youtube.com/feeds/videos.xml?channel_id=UCTD-ii856wzLKBg5b-DQQBQ",
-  "だいふく: 503 https://www.youtube.com/feeds/videos.xml?channel_id=UC2uYxK0Jkiwu9o8Gxz3BWpQ"
- ],
+ "errors": [],
  "videos": [
   {
-   "id": "9E20sjWrngM",
+   "id": "DiRYbY2BwRM",
    "title": "【ポケスリ】ホリデー新ポケモン「モスノウ/ユキハミ」の神個体を狙う魂の睡眠リサーチ配信【ポケモンスリープ】",
-   "published": "2026-12-24T15:16:49+00:00",
+   "published": "2026-12-25T12:56:16+00:00",
    "channel": "UC2uYxK0Jkiwu9o8Gxz3BWpQ",
    "short": false
   },
   {
-   "id": "r5g3iIrNZh8",
-   "title": "【ベテランvs学生】vs今年JOP大会優勝した勢いある若手選手youtuber",
-   "published": "2026-12-24T11:07:32+00:00",
+   "id": "mWUXiHSox48",
+   "title": "お知らせ",
+   "published": "2026-12-25T11:31:48+00:00",
    "channel": "UCTD-ii856wzLKBg5b-DQQBQ",
    "short": false
   },
   {
-   "id": "ZS1AOd4MG4c",
-   "title": "試合2回戦",
-   "published": "2026-12-24T10:00:35+00:00",
+   "id": "EOTrWeqadJM",
+   "title": "【準決勝】また手強い相手と対決しました",
+   "published": "2026-12-25T10:00:08+00:00",
    "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
    "short": false
   },
@@ -85,5 +80,5 @@
    "short": false
   }
  ],
- "checkedAt": "2026-12-25T06:13:17.195Z"
+ "checkedAt": "2026-12-25T13:58:21.349Z"
 }
