@@ -21,39 +21,34 @@
    "title": "だいふくチャンネル"
   }
  ],
- "errors": [
-  "毎週キングコング: 503 https://www.youtube.com/feeds/videos.xml?channel_id=UCgm5JFYUWqVTQKH15D8eqFg",
-  "吉田伊織: 503 https://www.youtube.com/feeds/videos.xml?channel_id=UCoTAejmzkc4Xmkmfum1EwEg",
-  "佐藤翔吾: 503 https://www.youtube.com/feeds/videos.xml?channel_id=UCTD-ii856wzLKBg5b-DQQBQ",
-  "だいふく: 503 https://www.youtube.com/feeds/videos.xml?channel_id=UC2uYxK0Jkiwu9o8Gxz3BWpQ"
- ],
+ "errors": [],
  "videos": [
+  {
+   "id": "z3kio-BY0pE",
+   "title": "【神個体ゲット】ポケスリ「ニューイヤー2027」で最強のナエトルをゲットする魂の睡眠リサーチ配信【ポケモンスリープ】",
+   "published": "2026-12-28T14:52:09+00:00",
+   "channel": "UC2uYxK0Jkiwu9o8Gxz3BWpQ",
+   "short": false
+  },
+  {
+   "id": "X8j_Fo2dqMY",
+   "title": "プロコーチに浅いストロークを一発で治してもらった",
+   "published": "2026-12-28T11:38:47+00:00",
+   "channel": "UCTD-ii856wzLKBg5b-DQQBQ",
+   "short": false
+  },
+  {
+   "id": "hpQKV83BaBs",
+   "title": "新しいスペックのラケットで元アメリカランキング26位の選手と練習しました￼",
+   "published": "2026-12-28T10:00:26+00:00",
+   "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
+   "short": false
+  },
   {
    "id": "Ac4e_eKfl1E",
    "title": "\"この話\"で最後になるなんて…",
    "published": "2026-12-27T13:00:34+00:00",
    "channel": "UCgm5JFYUWqVTQKH15D8eqFg",
-   "short": false
-  },
-  {
-   "id": "nbprr8TUWcg",
-   "title": "今大会を終えて率直に思う事",
-   "published": "2026-12-27T11:00:00+00:00",
-   "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
-   "short": false
-  },
-  {
-   "id": "rWsfY91-ogM",
-   "title": "【ポケスリ】ホリデー新ポケモン「モスノウ/ユキハミ」の神個体を狙う魂の睡眠リサーチ配信【ポケモンスリープ】",
-   "published": "2026-12-26T12:24:24+00:00",
-   "channel": "UC2uYxK0Jkiwu9o8Gxz3BWpQ",
-   "short": false
-  },
-  {
-   "id": "mWUXiHSox48",
-   "title": "お知らせ",
-   "published": "2026-12-25T11:31:48+00:00",
-   "channel": "UCTD-ii856wzLKBg5b-DQQBQ",
    "short": false
   },
   {
@@ -85,5 +80,5 @@
    "short": false
   }
  ],
- "checkedAt": "2026-12-28T06:47:16.697Z"
+ "checkedAt": "2026-12-28T19:09:08.794Z"
 }
