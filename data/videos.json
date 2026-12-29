@@ -24,6 +24,13 @@
  "errors": [],
  "videos": [
   {
+   "id": "98ZYVRLlYKk",
+   "title": "伊織の真似をしてフォアハンドを攻撃的に振って試合してみた",
+   "published": "2026-12-29T11:30:18+00:00",
+   "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
+   "short": false
+  },
+  {
    "id": "z3kio-BY0pE",
    "title": "【神個体ゲット】ポケスリ「ニューイヤー2027」で最強のナエトルをゲットする魂の睡眠リサーチ配信【ポケモンスリープ】",
    "published": "2026-12-28T14:52:09+00:00",
@@ -35,13 +42,6 @@
    "title": "プロコーチに浅いストロークを一発で治してもらった",
    "published": "2026-12-28T11:38:47+00:00",
    "channel": "UCTD-ii856wzLKBg5b-DQQBQ",
-   "short": false
-  },
-  {
-   "id": "hpQKV83BaBs",
-   "title": "新しいスペックのラケットで元アメリカランキング26位の選手と練習しました￼",
-   "published": "2026-12-28T10:00:26+00:00",
-   "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
    "short": false
   },
   {
@@ -80,5 +80,5 @@
    "short": false
   }
  ],
- "checkedAt": "2026-12-28T19:09:08.794Z"
+ "checkedAt": "2026-12-29T12:40:18.129Z"
 }
