@@ -21,17 +21,12 @@
    "title": "だいふくチャンネル"
   }
  ],
- "errors": [
-  "毎週キングコング: 503 https://www.youtube.com/feeds/videos.xml?channel_id=UCgm5JFYUWqVTQKH15D8eqFg",
-  "吉田伊織: 503 https://www.youtube.com/feeds/videos.xml?channel_id=UCoTAejmzkc4Xmkmfum1EwEg",
-  "佐藤翔吾: 503 https://www.youtube.com/feeds/videos.xml?channel_id=UCTD-ii856wzLKBg5b-DQQBQ",
-  "だいふく: 503 https://www.youtube.com/feeds/videos.xml?channel_id=UC2uYxK0Jkiwu9o8Gxz3BWpQ"
- ],
+ "errors": [],
  "videos": [
   {
-   "id": "7JYv9u-tKaE",
-   "title": "前回の試合で3時間の激闘をした直後の2回戦！半分痙攣してる中勝利を掴み取る事ができるか！？",
-   "published": "2026-12-31T10:00:15+00:00",
+   "id": "QjWLBrmBqPw",
+   "title": "【決勝戦】2大会連続優勝なるか！？",
+   "published": "2027-01-01T10:00:11+00:00",
    "channel": "UCoTAejmzkc4Xmkmfum1EwEg",
    "short": false
   },
@@ -85,5 +80,5 @@
    "short": false
   }
  ],
- "checkedAt": "2027-01-01T07:02:59.101Z"
+ "checkedAt": "2027-01-01T16:45:27.432Z"
 }
